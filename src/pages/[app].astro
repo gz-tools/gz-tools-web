@@ -1,0 +1,370 @@
+---
+import Base from "../layouts/Base.astro";
+import { APPS, type App } from "../data/apps";
+import { ave, icono } from "../lib/aves";
+import { ultimaVersion } from "../lib/versiones";
+
+export function getStaticPaths() {
+  return APPS.map((a) => ({ params: { app: a.slug }, props: { a } }));
+}
+const { a } = Astro.props as { a: App };
+const v = a.pronto ? null : await ultimaVersion(a.repo);
+const otras = APPS.filter((x) => x.slug !== a.slug);
+const fecha = v ? new Date(v.fecha).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }) : "";
+const nombresSistema: Record<string, string> = { windows: "Windows", debian: "Linux", fedora: "Linux", linux: "Linux", android: "Android" };
+---
+
+<Base titulo={`${a.nombre} · ${a.resumen}`} descripcion={a.intro} tema={a.colores} actual={a.slug}>
+  <section class="heroe">
+    <div class="envoltura heroe-rejilla">
+      <div class="heroe-ave salta" set:html={ave(a.pajaro).replace('class="ave"', 'class="ave respira"')} />
+      <div class="heroe-texto">
+        <span class="nombre-app"><span class="icono" set:html={icono(a.pajaro)} />{a.nombre}</span>
+        <h1>{a.saludo}</h1>
+        <p class="intro">{a.intro}</p>
+        <div class="acciones">
+          {
+            a.pronto ? (
+              <a class="boton" href={`https://github.com/${a.repo}`}>Seguir el proyecto en GitHub</a>
+            ) : (
+              <a class="boton" id="principal" href="#descargas">Descargar gratis</a>
+            )
+          }
+          <a class="enlace" href="#que-hace">Qué hace ↓</a>
+        </div>
+        <p class="datos">
+          {a.pronto ? "Primera versión, muy pronto" : v ? `Versión ${v.tag.replace(/^v/, "")} · ${fecha}` : "Gratis"} · {a.sistemas.join(" · ")}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="envoltura">
+    <figure class="ventana">
+      <img
+        src={a.captura.src}
+        alt={a.captura.alt}
+        width={a.captura.ancho}
+        height={a.captura.alto}
+        fetchpriority="high"
+        decoding="async"
+      />
+    </figure>
+  </div>
+
+  <section class="seccion" id="que-hace">
+    <div class="envoltura">
+      <span class="antetitulo">Qué hace</span>
+      <h2>{a.resumen}</h2>
+      <ul class="funciones">
+        {
+          a.funciones.map((f) => (
+            <li>
+              <span class="emoji" aria-hidden="true">{f.icono}</span>
+              <h3>{f.titulo}</h3>
+              <p>{f.texto}</p>
+            </li>
+          ))
+        }
+      </ul>
+      {a.aviso && <p class="aviso">{a.aviso}</p>}
+    </div>
+  </section>
+
+  <section class="seccion descargas-seccion" id="descargas">
+    <div class="envoltura">
+      <span class="antetitulo">Descargar</span>
+      <h2>{a.pronto ? "Ya casi está." : "Elige tu sistema."}</h2>
+      {
+        a.pronto ? (
+          <p class="entradilla">
+            {a.nombre} todavía no tiene versión publicada. Pásate por{" "}
+            <a href={`https://github.com/${a.repo}`}>su página en GitHub</a> y dale a «Watch» para enterarte cuando salga.
+          </p>
+        ) : v && v.descargas.length ? (
+          <>
+            <ul class="descargas">
+              {v.descargas.map((d) => (
+                <li>
+                  <a class="descarga" href={d.url} data-sistema={d.sistema} data-nombre={nombresSistema[d.sistema]}>
+                    <span class="para-ti">Para tu equipo</span>
+                    <strong>{d.etiqueta}</strong>
+                    <span>{d.detalle} · {d.mb.toLocaleString("es-ES")} MB</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p class="nota">
+              De momento no hay versión para Mac ni iPhone. ¿Windows te avisa al instalar? Es normal: pulsa «Más información» y
+              «Ejecutar de todas formas». <a href={v.pagina}>Todas las versiones →</a>
+            </p>
+          </>
+        ) : (
+          <p class="entradilla">
+            <a class="boton acento" href={`https://github.com/${a.repo}/releases/latest`}>Ir a las descargas</a>
+          </p>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="envoltura">
+      <span class="antetitulo">El resto de la bandada</span>
+      <h2>Otros pájaros del nido.</h2>
+      <ul class="otras">
+        {
+          otras.map((o) => (
+            <li>
+              <a class="otra salta" href={`/${o.slug}/`} style={`--fondo:${o.colores.acento}`}>
+                <span class="otra-ave" set:html={ave(o.pajaro)} />
+                <span>
+                  <strong>{o.nombre}</strong>
+                  <span>{o.resumen}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<script is:inline>
+  // Marca la descarga que va con tu sistema y la pone en el botón principal.
+  (function () {
+    var ua = navigator.userAgent, s = null;
+    if (/Android/i.test(ua)) s = "android";
+    else if (/Linux|X11|CrOS/i.test(ua)) s = /Ubuntu|Debian|Mint/i.test(ua) ? "debian" : /Fedora|openSUSE/i.test(ua) ? "fedora" : "linux";
+    else if (/Windows/i.test(ua)) s = "windows";
+    var el = s && document.querySelector('[data-sistema="' + s + '"]');
+    if (!el) return;
+    el.classList.add("recomendada");
+    var b = document.getElementById("principal");
+    if (b) { b.href = el.href; b.textContent = "Descargar para " + el.dataset.nombre; }
+  })();
+</script>
+
+<style>
+  .heroe {
+    background: var(--acento);
+    color: var(--ink);
+    padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(9rem, 20vw, 15rem);
+  }
+  .heroe-rejilla {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 4rem);
+  }
+  .heroe-ave {
+    max-width: 460px;
+    width: 100%;
+    justify-self: center;
+  }
+  .nombre-app {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 700;
+    font-size: 1.05rem;
+    background: rgb(255 255 255 / 0.45);
+    padding: 0.35rem 0.9rem 0.35rem 0.4rem;
+    border-radius: 99px;
+    margin-bottom: 1.2rem;
+  }
+  .icono {
+    width: 30px;
+    height: 30px;
+  }
+  h1 {
+    font-size: clamp(2.8rem, 6.5vw, 5.2rem);
+    margin-bottom: 1.3rem;
+  }
+  .intro {
+    font-size: 1.2rem;
+    max-width: 52ch;
+  }
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.2rem;
+    margin-top: 2rem;
+  }
+  .enlace {
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 2px solid currentColor;
+  }
+  .datos {
+    margin-top: 1.2rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    opacity: 0.7;
+  }
+  .ventana {
+    margin: clamp(-8rem, -17vw, -12rem) auto 0;
+    max-width: 960px;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2), 0 40px 80px -30px rgb(0 0 0 / 0.7);
+    background: var(--tarjeta);
+  }
+  .ventana img {
+    width: 100%;
+    height: auto;
+  }
+
+  .funciones {
+    list-style: none;
+    padding: 0;
+    margin: 2.8rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.1rem;
+  }
+  .funciones li {
+    background: var(--tarjeta);
+    border-radius: var(--radio);
+    padding: 1.6rem;
+    transition: transform 0.3s var(--ease);
+  }
+  .funciones li:hover {
+    transform: translateY(-3px);
+  }
+  .emoji {
+    font-size: 1.8rem;
+  }
+  .funciones h3 {
+    font-size: 1.3rem;
+    margin: 0.7rem 0 0.4rem;
+  }
+  .funciones p {
+    opacity: 0.78;
+  }
+  .aviso {
+    margin-top: 1.6rem;
+    font-size: 0.92rem;
+    opacity: 0.6;
+  }
+
+  .descargas-seccion {
+    background: color-mix(in srgb, var(--tinta) 70%, #000);
+  }
+  .descargas-seccion .entradilla a:not(.boton) {
+    color: var(--acento);
+  }
+  .descargas {
+    list-style: none;
+    padding: 0;
+    margin: 2.4rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  .descarga {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    height: 100%;
+    padding: 1.4rem 1.4rem 1.3rem;
+    border-radius: var(--radio);
+    background: var(--tarjeta);
+    text-decoration: none;
+    box-shadow: inset 0 0 0 2px transparent;
+    transition: transform 0.25s var(--ease), box-shadow 0.25s;
+  }
+  .descarga:hover {
+    transform: translateY(-3px);
+    box-shadow: inset 0 0 0 2px var(--acento);
+  }
+  .descarga strong {
+    font-size: 1.15rem;
+  }
+  .descarga span {
+    opacity: 0.7;
+    font-size: 0.92rem;
+  }
+  .descarga .para-ti {
+    display: none;
+  }
+  .descarga.recomendada {
+    background: var(--acento);
+    color: var(--ink);
+  }
+  .descarga.recomendada .para-ti {
+    display: inline-block;
+    align-self: flex-start;
+    background: var(--ink);
+    color: #fff;
+    opacity: 1;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 99px;
+    margin-bottom: 0.4rem;
+  }
+  .nota {
+    margin-top: 1.6rem;
+    opacity: 0.7;
+    font-size: 0.95rem;
+    max-width: 70ch;
+  }
+  .nota a {
+    color: var(--acento);
+    font-weight: 700;
+  }
+
+  .otras {
+    list-style: none;
+    padding: 0;
+    margin: 2.4rem 0 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.1rem;
+  }
+  .otra {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 1.2rem 1.6rem 1.2rem 1.2rem;
+    border-radius: 24px;
+    background: var(--fondo);
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform 0.3s var(--ease);
+  }
+  .otra:hover {
+    transform: translateY(-4px) rotate(-0.5deg);
+  }
+  .otra-ave {
+    width: 120px;
+    flex: none;
+  }
+  .otra strong {
+    display: block;
+    font-size: 1.4rem;
+  }
+  @media (max-width: 860px) {
+    .heroe-rejilla {
+      grid-template-columns: 1fr;
+    }
+    .heroe-ave {
+      max-width: 260px;
+    }
+    .funciones,
+    .otras {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (min-width: 861px) and (max-width: 1020px) {
+    .funciones {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

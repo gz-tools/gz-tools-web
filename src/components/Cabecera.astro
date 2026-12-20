@@ -1,0 +1,100 @@
+---
+import { APPS } from "../data/apps";
+import { icono } from "../lib/aves";
+import { NIDO } from "../lib/nido";
+const { actual } = Astro.props as { actual?: string };
+---
+
+<header class="barra">
+  <div class="envoltura fila">
+    <a class="marca" href="/" aria-label="gz-tools, inicio">
+      <svg viewBox="40 40 432 432" aria-hidden="true"><g set:html={NIDO} /></svg>
+      <span>gz-tools</span>
+    </a>
+    <nav aria-label="Apps">
+      <ul>
+        {
+          APPS.map((a) => (
+            <li>
+              <a href={`/${a.slug}/`} aria-label={a.nombre} aria-current={actual === a.slug ? "page" : undefined}>
+                <span class="mini" set:html={icono(a.pajaro)} />
+                <span class="nombre">{a.nombre.replace("GZ ", "")}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .barra {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: color-mix(in srgb, var(--tinta) 82%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgb(255 255 255 / 0.07);
+  }
+  .fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 68px;
+  }
+  .marca {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+  .marca svg {
+    width: 36px;
+    height: 36px;
+    transition: transform 0.5s var(--ease);
+  }
+  .marca:hover svg {
+    transform: rotate(-24deg);
+  }
+  ul {
+    display: flex;
+    gap: 0.3rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.8rem 0.45rem 0.5rem;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    opacity: 0.85;
+    transition: background 0.2s, opacity 0.2s;
+  }
+  nav a:hover,
+  nav a[aria-current="page"] {
+    background: rgb(255 255 255 / 0.08);
+    opacity: 1;
+  }
+  .mini {
+    width: 28px;
+    height: 28px;
+  }
+  @media (max-width: 560px) {
+    .nombre {
+      display: none;
+    }
+    nav a {
+      padding: 0.4rem;
+    }
+  }
+</style>

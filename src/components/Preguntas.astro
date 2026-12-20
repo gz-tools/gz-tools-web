@@ -1,0 +1,83 @@
+---
+const preguntas = [
+  { q: "¿Cuánto cuestan?", a: "Nada. Son gratis, sin anuncios y sin versión «premium»." },
+  { q: "¿Necesito crear una cuenta?", a: "No. Las instalas y ya está." },
+  {
+    q: "¿Qué hacen con mis datos?",
+    a: "Nada: no hay servidores de gz-tools ni se recoge información de uso. GZ Drop envía los archivos directamente entre tus dispositivos, GZ Clean no se conecta a internet y GZ Downloader solo habla con la web del vídeo y con GitHub, para saber si hay versión nueva.",
+  },
+  {
+    q: "Windows dice «Windows protegió su PC». ¿Es normal?",
+    a: "Sí. Sale con los programas que aún no tienen firma digital, que cuesta dinero. Pulsa «Más información» y luego «Ejecutar de todas formas».",
+  },
+  {
+    q: "¿Qué archivo me descargo?",
+    a: "En la página de cada app te marcamos el que va con tu sistema. En Windows es el instalador .exe; en Ubuntu o Debian, el .deb; en Fedora, el .rpm; en cualquier otro Linux, el AppImage; y en Android, el .apk.",
+  },
+  {
+    q: "He encontrado un fallo o tengo una idea",
+    a: "¡Genial! Cuéntalo en la sección «Issues» de la app en GitHub. Tienes los enlaces abajo del todo.",
+  },
+];
+---
+
+<section class="seccion preguntas">
+  <div class="envoltura">
+    <span class="antetitulo">Preguntas</span>
+    <h2>Lo que suele preguntarse.</h2>
+    <div class="lista">
+      {
+        preguntas.map((p) => (
+          <details>
+            <summary>{p.q}</summary>
+            <p>{p.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .lista {
+    max-width: 820px;
+  }
+  .lista {
+    margin-top: 2.2rem;
+    display: grid;
+    gap: 0.7rem;
+  }
+  details {
+    background: var(--tarjeta);
+    border-radius: 18px;
+    padding: 0 1.4rem;
+    transition: background 0.2s;
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 1.15rem 0;
+    font-weight: 700;
+    font-size: 1.1rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "+";
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--acento);
+    transition: transform 0.3s var(--ease);
+  }
+  details[open] summary::after {
+    transform: rotate(45deg);
+  }
+  details p {
+    padding-bottom: 1.3rem;
+    opacity: 0.82;
+  }
+</style>

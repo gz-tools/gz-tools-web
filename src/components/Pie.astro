@@ -1,0 +1,87 @@
+---
+import { APPS } from "../data/apps";
+import { NIDO } from "../lib/nido";
+const anio = new Date().getFullYear();
+---
+
+<footer class="pie">
+  <div class="envoltura rejilla">
+    <div class="firma">
+      <svg viewBox="40 40 432 432" aria-hidden="true"><g set:html={NIDO} /></svg>
+      <p><strong>gz-tools</strong><br />Programas pequeños y gratis.<br />Pronto llegarán más pájaros al nido.</p>
+    </div>
+    <div>
+      <h2>Apps</h2>
+      <ul>{APPS.map((a) => <li><a href={`/${a.slug}/`}>{a.nombre}</a></li>)}</ul>
+    </div>
+    <div>
+      <h2>En GitHub</h2>
+      <ul>
+        <li><a href="https://github.com/gz-tools">La organización</a></li>
+        {APPS.map((a) => <li><a href={`https://github.com/${a.repo}/issues`}>Avisar de un fallo en {a.nombre}</a></li>)}
+      </ul>
+    </div>
+  </div>
+  <p class="envoltura legal">© {anio} gz-tools · Sin cookies, sin seguimiento.</p>
+</footer>
+
+<style>
+  .pie {
+    background: #0b1512;
+    color: #cfd9d5;
+    padding: 3.5rem 0 2rem;
+    font-size: 0.97rem;
+  }
+  .rejilla {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1.4fr;
+    gap: 2rem;
+  }
+  .firma {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  .firma svg {
+    width: 56px;
+    flex: none;
+  }
+  .firma strong {
+    color: #fff;
+    font-size: 1.1rem;
+  }
+  h2 {
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--pico);
+    margin-bottom: 0.8rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+  }
+  a {
+    text-decoration: none;
+    opacity: 0.85;
+  }
+  a:hover {
+    opacity: 1;
+    text-decoration: underline;
+  }
+  .legal {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    opacity: 0.6;
+    font-size: 0.88rem;
+  }
+  @media (max-width: 760px) {
+    .rejilla {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
