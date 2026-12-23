@@ -4,7 +4,7 @@
 import L from "./letras.json";
 
 const INK = "#13211d", CREMA = "#fff6e6", PICO = "#ffc83d";
-export const MENTA = "#58cfae", CIELO = "#86c8ff", LILA = "#c3b3ff";
+export const MENTA = "#58cfae", CIELO = "#86c8ff", LILA = "#c3b3ff", CORAL = "#ff7d5c";
 const f1 = (n) => +n.toFixed(1), rad = Math.PI / 180;
 let serie = 0;
 
@@ -100,15 +100,44 @@ const medir = (txt, cap, junta) => [...txt].reduce((a, c) => a + L[c].ancho * ca
 
 
 const svg = (w, h, x) => `<svg viewBox="0 0 ${Math.ceil(w)} ${Math.ceil(h)}" aria-hidden="true" focusable="false">${x}</svg>`;
-/** Un huevo solo, para el final de la portada. */
-export const huevoSolo = (color = MENTA) => svg(230, 290, huevo(115, 150, 1, 0, color, 13));
+/**
+ * El huevo del final de la portada: con cada toque se raja un poco más (.raja) y al final se rompe:
+ * la cáscara salta en trozos, asoma el loro y la tapa se le queda de sombrero. Las rajas siguen las
+ * mismas líneas por las que luego se parte. El paso lo pone vida.js en `data-toque`; lo demás, el CSS de la portada.
+ */
+export function huevoQueSeRaja() {
+  const VERDE = "#3fae5a", AZUL = "#2f74ea";
+  const trazo = (n) => `stroke="${INK}" stroke-width="${n}" stroke-linejoin="round" stroke-linecap="round"`;
+  const raja = (n, d) => `<path class="raja r${n}" d="${d}"/>`;
+  const mota = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+  const arriba = mota(-34, -88, 9) + mota(26, -100, 7), abajo = mota(50, 82, 11) + mota(-52, 78, 8) + mota(-6, 100, 7);
+  // Un trozo de cáscara: dónde está, su forma y hacia dónde sale volando
+  const trozo = (x, y, d, dx, dy, giro) => `<g transform="translate(${x} ${y})"><path class="trozo" style="--dx:${dx}px;--dy:${dy}px;--giro:${giro}deg" d="${d}" fill="${CREMA}" ${trazo(7)}/></g>`;
+  const pluma = (a, l, c) => `<path transform="translate(-52 -58) rotate(${a}) scale(${l} 1)" d="M0-13C26-28 66-24 88 0 66 22 26 26 0 13Z" fill="${c}" ${trazo(9)}/>`;
+  const dedo = (x, y, a) => `<rect transform="translate(${x} ${y}) rotate(${a})" x="-9.5" y="-15" width="19" height="35" rx="9.5" fill="${AZUL}" ${trazo(7)}/>`;
+  const entero = `<g class="entero"><path d="${HUEVO}" fill="${CREMA}" ${trazo(13)}/><g fill="${CORAL}">${arriba}${abajo}</g>` +
+    `<path d="${GRIETA}" fill="${INK}" ${trazo(10)}/>${ojo(0, 2, 32)}<g fill="none" ${trazo(7)}>` +
+    raja(1, "M28-50 34-76 56-56 82-57") + raja(2, "M-60 22-72 42-96 22") + raja(3, "M-12-48-14-76-38-54-58-74-82-57") + raja(4, "M-14-76 10-54 34-76M56 28 72 42 96 22M14 48 26 64 16 80") + `</g></g>`;
+  const loro = `<g class="loro"><g class="cabeza">` +
+    pluma(-207, .96, PICO) + pluma(-157, .96, PICO) + pluma(-182, 1.04, CORAL) +
+    `<path d="M-74 16V-34C-74-92-36-122 6-122 52-122 78-90 78-44V16C74 48 40 64 2 64S-70 48-74 16Z" fill="${VERDE}" ${trazo(12)}/>` +
+    `<g class="pico"><path class="mandibula" d="M50-16C70-16 86-10 92 0 86 18 62 20 48 6Z" fill="#e0a63a" ${trazo(9)}/><path d="M50-70C92-84 128-46 114 8 104-10 84-16 46-14 38-34 40-54 50-70Z" fill="${PICO}" ${trazo(10)}/><circle cx="66" cy="-54" r="5" fill="${INK}"/></g>` +
+    `<circle cx="8" cy="-44" r="32" fill="#fff"/>${pupila(8, -44, 17, 13.4)}${parpado(8, -44, 33, VERDE)}<circle cx="0" cy="8" r="11" fill="${CORAL}"/>` +
+    `<g class="tapa"><path d="M-82-57C-68-97.4-43-134 0-134S68-97.4 82-57L56-56 34-76 10-54-14-76-38-54-58-74Z" fill="${CREMA}" ${trazo(13)}/><g fill="${CORAL}">${arriba}</g></g>` +
+    `</g></g>`;
+  return svg(230, 290, g(115, 150, 1, 0, `<g class="roto"><path d="M-97 28C-86-2 86-2 97 28L90 60H-90Z" fill="#b9a98a" ${trazo(13)}/>${loro}` +
+    `<path d="M-97 24V32C-97 94-53 128 0 128S97 94 97 32V24L72 42 50 20 26 46 0 24-26 44-50 20-72 42Z" fill="${CREMA}" ${trazo(13)}/><g fill="${CORAL}">${abajo}</g>` +
+    dedo(-76, 34, 10) + dedo(-58, 30, 2) + dedo(-40, 34, -8) + dedo(44, 34, 8) + dedo(62, 30, -2) + dedo(80, 34, -10) +
+    trozo(-84, -20, "M-16-22 18-12 4 22Z", -92, -34, -260) + trozo(-70, 14, "M-20-10 16-18 8 18Z", -110, 26, 200) + trozo(-40, -44, "M-12-18 20-6-6 18Z", -58, -96, 180) +
+    trozo(46, -46, "M-18-12 18-14 4 18Z", 74, -92, 240) + trozo(84, -16, "M-18-16 16-6-4 22Z", 104, -30, -210) + trozo(78, 16, "M-16-18 20 0-8 18Z", 96, 34, 260) + `</g>` + entero));
+}
 
 /** «GZ TOOLS» con las O de huevo. En dos líneas para pantallas estrechas. */
 export function gzTools(apilado = false) {
   const cap = 190, hs = .84, w = 194 * hs, base = 262;
   const tools = (x0, y) => {
     const t = rotulo("T", x0, y, cap, 0, 16, 24), c1 = t.fin - 4 + w / 2, c2 = c1 + w + 3;
-    const ls = rotulo("LS", c2 + w / 2 + 10, y, cap, 2, 16, 24);
+    const ls = rotulo("LS", c2 + w / 2 - 5, y, cap, 2, 16, 24);
     return { fin: ls.fin, svg: t.svg + ls.svg + huevo(c1, y - 104, hs, 0, MENTA, 12) + huevo(c2, y - 104, hs, 0, LILA, 12) + nido((c1 + c2) / 2, y - 18, .87, 12) };
   };
   if (!apilado) { const gz = rotulo("GZ", 30, base, cap, 3, 16, 24), t = tools(gz.fin + 54, base); return svg(t.fin + 30, 340, gz.svg + t.svg); }

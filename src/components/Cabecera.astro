@@ -1,21 +1,23 @@
 ---
-import { APPS } from "../data/apps";
+import { apps } from "../data/apps";
+import { ruta, textos, type Idioma } from "../i18n";
 import { icono } from "../lib/aves";
-const { actual } = Astro.props as { actual?: string };
+const { idioma, actual, otra } = Astro.props as { idioma: Idioma; actual?: string; otra: string };
+const t = textos(idioma);
 ---
 
 <header>
   <div class="barra">
-    <a class="marca" href="/" aria-label="GZ Tools, inicio">
+    <a class="marca" href={ruta(idioma)} aria-label={t.inicio}>
       <img src="/favicon.svg" width="512" height="512" alt="" />
       <span>GZ Tools</span>
     </a>
     <nav aria-label="Apps">
       <ul>
         {
-          APPS.map((a) => (
+          apps(idioma).map((a) => (
             <li>
-              <a href={`/${a.slug}/`} aria-label={a.nombre} aria-current={actual === a.slug ? "page" : undefined} style={`--c:${a.colores.acento}`}>
+              <a href={ruta(idioma, `${a.slug}/`)} aria-label={a.nombre} aria-current={actual === a.slug ? "page" : undefined} style={`--c:${a.colores.acento}`}>
                 <span class="mini" set:html={icono(a.pajaro)} />
                 <span class="nombre">{a.nombre.replace("GZ ", "")}</span>
               </a>
@@ -23,6 +25,7 @@ const { actual } = Astro.props as { actual?: string };
           ))
         }
       </ul>
+      <a class="idioma" href={otra} lang={idioma === "es" ? "en" : "es"} hreflang={idioma === "es" ? "en" : "es"} aria-label={t.otroIdioma.etiqueta} title={t.otroIdioma.nombre}>{t.otroIdioma.codigo}</a>
     </nav>
   </div>
 </header>
@@ -36,16 +39,25 @@ const { actual } = Astro.props as { actual?: string };
   }
   .marca { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; font-weight: 900; font-size: 1.4rem; letter-spacing: -0.02em; white-space: nowrap; }
   .marca img { width: 42px; height: 42px; transition: transform 0.45s var(--ease); }
-  ul { display: flex; gap: 0.25rem; }
+  nav, ul { display: flex; align-items: center; gap: 0.25rem; }
   nav a { display: flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.8rem 0.35rem 0.4rem; min-height: 44px; border-radius: 14px; text-decoration: none; font-weight: 700; transition: background 0.15s; }
   nav a[aria-current="page"] { background: var(--c); }
+  nav .idioma { justify-content: center; min-width: 46px; margin-left: 0.4rem; padding: 0 0.5rem; border: 3px solid var(--ink); font-weight: 900; }
   .mini { width: 34px; }
   @media (hover: hover) {
-    nav a:hover { background: var(--c); }
+    nav a:hover { background: var(--c, var(--pico)); }
     .marca:hover img { transform: rotate(-10deg) scale(1.08); }
   }
   @media (max-width: 680px) {
     .nombre { display: none; }
     nav a { padding: 0.35rem; }
+    nav .idioma { margin-left: 0.15rem; }
   }
+  @media (max-width: 400px) {
+    .barra { gap: 0.4rem; }
+    .marca { font-size: 1.15rem; gap: 0.4rem; }
+    .marca img { width: 34px; height: 34px; }
+    nav, ul { gap: 0; }
+  }
+  @media (max-width: 350px) { .marca { font-size: 0; } } /* solo cabe el huevo; el enlace conserva su etiqueta */
 </style>

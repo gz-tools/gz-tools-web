@@ -1,0 +1,89 @@
+{
+  "gz-tools/gz-downloader": {
+    "tag": "v0.6.0",
+    "fecha": "2026-12-23T15:39:19Z",
+    "pagina": "https://github.com/gz-tools/gz-downloader/releases/tag/v0.6.0",
+    "descargas": [
+      {
+        "sistema": "windows",
+        "tipo": "instalador",
+        "url": "https://github.com/gz-tools/gz-downloader/releases/download/v0.6.0/GZ-Downloader_0.6.0_x64-setup.exe",
+        "mb": 166.4
+      },
+      {
+        "sistema": "debian",
+        "tipo": "deb",
+        "url": "https://github.com/gz-tools/gz-downloader/releases/download/v0.6.0/GZ-Downloader_0.6.0_amd64.deb",
+        "mb": 170.6
+      },
+      {
+        "sistema": "fedora",
+        "tipo": "rpm",
+        "url": "https://github.com/gz-tools/gz-downloader/releases/download/v0.6.0/GZ-Downloader-0.6.0-1.x86_64.rpm",
+        "mb": 170.6
+      },
+      {
+        "sistema": "linux",
+        "tipo": "appimage",
+        "url": "https://github.com/gz-tools/gz-downloader/releases/download/v0.6.0/GZ-Downloader_0.6.0_amd64.AppImage",
+        "mb": 286.2
+      }
+    ]
+  },
+  "gz-tools/gz-drop": {
+    "tag": "v0.3.1",
+    "fecha": "2026-12-23T00:09:03Z",
+    "pagina": "https://github.com/gz-tools/gz-drop/releases/tag/v0.3.1",
+    "descargas": [
+      {
+        "sistema": "windows",
+        "tipo": "instalador",
+        "url": "https://github.com/gz-tools/gz-drop/releases/download/v0.3.1/GZ-Drop_0.3.1_x64-setup.exe",
+        "mb": 4.4
+      },
+      {
+        "sistema": "debian",
+        "tipo": "deb",
+        "url": "https://github.com/gz-tools/gz-drop/releases/download/v0.3.1/GZ-Drop_0.3.1_amd64.deb",
+        "mb": 7.9
+      },
+      {
+        "sistema": "fedora",
+        "tipo": "rpm",
+        "url": "https://github.com/gz-tools/gz-drop/releases/download/v0.3.1/GZ-Drop-0.3.1-1.x86_64.rpm",
+        "mb": 7.9
+      },
+      {
+        "sistema": "linux",
+        "tipo": "appimage",
+        "url": "https://github.com/gz-tools/gz-drop/releases/download/v0.3.1/GZ-Drop_0.3.1_amd64.AppImage",
+        "mb": 82.2
+      },
+      {
+        "sistema": "android",
+        "tipo": "apk",
+        "url": "https://github.com/gz-tools/gz-drop/releases/download/v0.3.1/GZ-Drop_0.3.1_android.apk",
+        "mb": 38
+      }
+    ]
+  },
+  "gz-tools/gz-clean": {
+    "tag": "v0.1.1",
+    "fecha": "2026-12-23T00:01:22Z",
+    "pagina": "https://github.com/gz-tools/gz-clean/releases/tag/v0.1.1",
+    "descargas": [
+      {
+        "sistema": "windows",
+        "tipo": "instalador",
+        "url": "https://github.com/gz-tools/gz-clean/releases/download/v0.1.1/gz-clean-0.1.1-x64.msi",
+        "mb": 6.5
+      },
+      {
+        "sistema": "windows",
+        "tipo": "portable",
+        "url": "https://github.com/gz-tools/gz-clean/releases/download/v0.1.1/gz-clean-0.1.1-portable.exe",
+        "mb": 15.3
+      }
+    ]
+  }
+}

@@ -1,23 +1,26 @@
 ---
-import Base from "../layouts/Base.astro";
-import Pajaro from "../components/Pajaro.astro";
-import Preguntas from "../components/Preguntas.astro";
-import { APPS } from "../data/apps";
-import { gzTools, huevoSolo, LILA } from "../lib/bandada";
+import Base from "../../layouts/Base.astro";
+import Pajaro from "../../components/Pajaro.astro";
+import Preguntas from "../../components/Preguntas.astro";
+import { apps } from "../../data/apps";
+import { ultimaVersion } from "../../lib/versiones";
+import { enlaces } from "../../lib/tipos";
+import { IDIOMAS, ruta, textos, type Idioma } from "../../i18n";
+import { gzTools, huevoQueSeRaja } from "../../lib/bandada";
 
-const frasesHuevo = ["¡Eh! Que estoy durmiendo.", "Todavía no.", "¿Has probado a esperar?", "Vale, una pista: tengo pico.", "Hasta aquí puedo leer."];
+export const getStaticPaths = () => IDIOMAS.map(({ params, idioma }) => ({ params, props: { idioma } }));
+const { idioma } = Astro.props as { idioma: Idioma };
+const t = textos(idioma);
+const instaladores = Object.fromEntries(await Promise.all(apps(idioma).map(async (a) => [a.slug, JSON.stringify(enlaces((await ultimaVersion(a.repo))?.descargas ?? []))])));
 ---
 
-<Base
-  titulo="GZ Tools · Menudos pájaros"
-  descripcion="Programas pequeños, gratis y con mucha pluma: GZ Downloader se lleva vídeos y música, GZ Drop pasa cosas del móvil al PC y GZ Clean se zampa lo que le sobra a tu disco."
->
+<Base idioma={idioma} titulo={t.tituloPortada} descripcion={t.descripcion}>
   <section class="cielo tres portada vivo">
     <div class="rayos"></div>
     <div class="aire">
-      <Pajaro p="urraca" vuela flip class="v1" />
-      <Pajaro p="golondrina" vuela class="v2" />
-      <Pajaro p="alimoche" vuela class="v3" />
+      <Pajaro idioma={idioma} p="urraca" vuela flip class="v1" />
+      <Pajaro idioma={idioma} p="golondrina" vuela class="v2" />
+      <Pajaro idioma={idioma} p="alimoche" vuela class="v3" />
     </div>
     <div class="rotulo">
       <div class="ancho" set:html={gzTools()} />
@@ -25,32 +28,26 @@ const frasesHuevo = ["¡Eh! Que estoy durmiendo.", "Todavía no.", "¿Has probad
     </div>
     <div class="suelo tinta">
       <div class="envoltura">
-        <h1><span class="solo-voz">GZ Tools. </span>Menudos pájaros.</h1>
-        <p>Programas pequeños, gratis y con mucha pluma.</p>
-        <a class="boton" href="#bandada">Conócelos</a>
+        <h1><span class="solo-voz">GZ Tools. </span>{t.menudos}</h1>
+        <p>{t.lema}</p>
+        <a class="boton" href="#bandada">{t.conocelos}</a>
       </div>
     </div>
   </section>
 
   <section class="seccion hola">
     <div class="envoltura">
-      <h2>Hola, pasa, que hay sitio en el nido</h2>
+      <h2>{t.hola}</h2>
       <div>
-        <p class="grande">
-          Aquí hacemos programas para esas tareas tontas que siempre acaban en «¿y esto cómo se hacía?». Cada uno hace{" "}
-          <b>una sola cosa</b>, la hace bien y tiene un pájaro que se lo toma muy en serio.
-        </p>
-        <p class="grande">
-          No cuestan nada, no llevan anuncios y no te piden que te registres. El pájaro tampoco quiere tu correo. No sabría qué
-          hacer con él.
-        </p>
+        <p class="grande" set:html={t.hola1} />
+        <p class="grande">{t.hola2}</p>
       </div>
     </div>
   </section>
 
   <div id="bandada">
     {
-      APPS.map((a, i) => (
+      apps(idioma).map((a, i) => (
         <section class:list={["franja", { reves: i % 2 }]} style={`--fondo:${a.colores.acento}`}>
           <div class="envoltura">
             <div class="texto">
@@ -58,15 +55,15 @@ const frasesHuevo = ["¡Eh! Que estoy durmiendo.", "Todavía no.", "¿Has probad
               <p class="lema">{a.pajaroNombre}. {a.lema}</p>
               <p class="grande">{a.intro}</p>
               <div class="botones">
-                <a class="boton" href={`/${a.slug}/#descargas`}>Descargar gratis</a>
-                <a class="boton claro" href={`/${a.slug}/`}>Ver qué hace</a>
+                <a class="boton" data-repo={a.repo} data-enlaces={instaladores[a.slug]} href={ruta(idioma, `${a.slug}/#descargas`)}>{t.descargarGratis}</a>
+                <a class="boton claro" href={ruta(idioma, `${a.slug}/`)}>{t.verQueHace}</a>
               </div>
-              <p class="para">Para {a.sistemas.join(", ").replace(/, ([^,]+)$/, " y $1")}</p>
+              <p class="para">{t.para(a.sistemas)}</p>
             </div>
             <div class="escena">
-              <Pajaro p={a.pajaro} flip={i % 2 === 1} class="percha" />
+              <Pajaro idioma={idioma} p={a.pajaro} flip={i % 2 === 1} class="percha" />
               <figure class="ventana">
-                <img src={a.accion.src} alt={a.accion.alt} width={a.accion.ancho} height={a.accion.alto} loading="lazy" decoding="async" />
+                <img src={a[a.enPortada].src} alt={a[a.enPortada].alt} width={a[a.enPortada].ancho} height={a[a.enPortada].alto} loading="lazy" decoding="async" />
               </figure>
             </div>
           </div>
@@ -75,18 +72,18 @@ const frasesHuevo = ["¡Eh! Que estoy durmiendo.", "Todavía no.", "¿Has probad
     }
   </div>
 
-  <Preguntas />
+  <Preguntas idioma={idioma} />
 
   <section class="cielo final vivo" style="--fondo:var(--pico)">
     <div class="rayos"></div>
     <div class="envoltura">
-      <button type="button" class="pajaro huevazo" aria-label="Tocar el huevo" data-frases={JSON.stringify(frasesHuevo)}>
+      <button type="button" class="pajaro huevazo" aria-label={t.huevo} data-frases={JSON.stringify(t.frasesHuevo)} data-abre="5" data-plumas="#3fae5a,#ffc83d,#2f74ea">
         <span class="dice" aria-hidden="true"></span>
-        <span class="salto"><span class="lado" set:html={huevoSolo(LILA)} /></span>
+        <span class="salto"><span class="lado" set:html={huevoQueSeRaja()} /></span>
       </button>
       <div>
-        <h2>Quedan huevos por abrir</h2>
-        <p class="grande">Algo se mueve ahí dentro. Pásate de vez en cuando. O dale un toquecito, a ver qué dice.</p>
+        <h2>{t.quedan}</h2>
+        <p class="grande">{t.quedan1}</p>
       </div>
     </div>
   </section>
@@ -126,13 +123,38 @@ const frasesHuevo = ["¡Eh! Que estoy durmiendo.", "Todavía no.", "¿Has probad
   .reves .escena > :global(.percha) { margin-left: auto; margin-right: 6%; }
 
   .final { --cx: 25%; --cy: 55%; border-top: var(--trazo) solid var(--ink); }
-  .final .envoltura { display: grid; grid-template-columns: 0.9fr 1.1fr; align-items: center; gap: 2rem 4rem; padding-block: clamp(6rem, 10vw, 8rem) clamp(4rem, 8vw, 6rem); }
+  .final .envoltura { display: grid; grid-template-columns: 0.9fr 1.1fr; align-items: center; gap: 2rem 4rem; padding-block: clamp(9.5rem, 14vw, 11rem) clamp(4rem, 8vw, 6rem); }
   .huevazo { width: min(100%, 300px); justify-self: center; }
   .final .grande { margin-top: 1.3rem; font-weight: 550; }
+  /* Toques 1 a 4: se raja. El 5 lo rompe, y ya se queda abierto. */
+  .huevazo { touch-action: manipulation; user-select: none; }
+  .huevazo :global(:is(.raja, .roto, .trozo)) { visibility: hidden; }
+  .huevazo:is([data-toque="1"], [data-toque="2"], [data-toque="3"], [data-toque="4"]) :global(.r1),
+  .huevazo:is([data-toque="2"], [data-toque="3"], [data-toque="4"]) :global(.r2),
+  .huevazo:is([data-toque="3"], [data-toque="4"]) :global(.r3),
+  .huevazo[data-toque="4"] :global(.r4),
+  .huevazo[data-toque="5"] :global(.roto) { visibility: visible; }
+  .huevazo[data-toque="5"] :global(.entero) { display: none; }
+  /* Encogido, el ojo del loro cae justo en el agujero por el que miraba. */
+  .huevazo :global(.loro) { transform: translate(-6.4px, 37px) scale(0.8); }
+  .huevazo :global(.tapa) { transform: scale(1.25) translate(6.4px, -37px); }
+  .huevazo[data-toque="5"] :global(.loro) { transform: none; }
+  .huevazo[data-toque="5"] :global(.tapa) { transform: translate(-18px, -30px) rotate(-13deg) scale(0.94); }
+  .huevazo[data-toque="5"] .dice { bottom: 116%; }
   @media (prefers-reduced-motion: no-preference) {
+    .huevazo[data-toque="5"] :global(.loro) { transition: transform 0.55s cubic-bezier(0.34, 1.7, 0.6, 1); }
+    .huevazo[data-toque="5"] :global(.tapa) { transition: transform 0.7s cubic-bezier(0.34, 1.9, 0.6, 1); }
+    .huevazo[data-toque="5"] :global(.trozo) { visibility: visible; animation: salta 0.8s cubic-bezier(0.2, 0.7, 0.5, 1) forwards; }
     .huevazo .lado { animation: tiembla 4.4s linear infinite; }
+    .huevazo:is([data-toque="3"], [data-toque="4"]) .lado { animation-duration: 1.5s; }
+    .huevazo[data-toque="5"] .lado { animation: none; }
     .huevazo:global(.habla) .lado { animation: brinco 0.6s var(--ease); }
+    .huevazo[data-toque="5"] :global(.cabeza) { transform-origin: 0 60px; animation: cabeceo 3.6s ease-in-out infinite; }
+    .huevazo:global(.habla)[data-toque="5"] :global(.mandibula) { transform-origin: 50px -8px; animation: parlotea 0.22s ease-in-out 6 alternate; }
   }
+  @keyframes salta { 60% { opacity: 1; } to { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 60px)) rotate(var(--giro)); } }
+  @keyframes cabeceo { 0%, 60%, 100% { transform: none; } 68%, 84% { transform: rotate(5deg) translateY(3px); } 76%, 92% { transform: rotate(-2deg) translateY(-2px); } }
+  @keyframes parlotea { to { transform: rotate(20deg); } }
   @keyframes tiembla { 0%, 84%, 100% { transform: none; } 87%, 93% { transform: rotate(-3deg); } 90%, 96% { transform: rotate(3deg); } }
 
   @media (max-width: 860px) {
