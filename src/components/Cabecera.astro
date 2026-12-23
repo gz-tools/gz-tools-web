@@ -4,18 +4,18 @@ import { icono } from "../lib/aves";
 const { actual } = Astro.props as { actual?: string };
 ---
 
-<header class="barra">
-  <div class="envoltura fila">
-    <a class="marca" href="/" aria-label="gz-tools, inicio">
+<header>
+  <div class="barra">
+    <a class="marca" href="/" aria-label="GZ Tools, inicio">
       <img src="/favicon.svg" width="512" height="512" alt="" />
-      <span>gz-tools</span>
+      <span>GZ Tools</span>
     </a>
     <nav aria-label="Apps">
       <ul>
         {
           APPS.map((a) => (
             <li>
-              <a href={`/${a.slug}/`} aria-label={a.nombre} aria-current={actual === a.slug ? "page" : undefined}>
+              <a href={`/${a.slug}/`} aria-label={a.nombre} aria-current={actual === a.slug ? "page" : undefined} style={`--c:${a.colores.acento}`}>
                 <span class="mini" set:html={icono(a.pajaro)} />
                 <span class="nombre">{a.nombre.replace("GZ ", "")}</span>
               </a>
@@ -28,72 +28,24 @@ const { actual } = Astro.props as { actual?: string };
 </header>
 
 <style>
+  header { position: sticky; top: 0.9rem; z-index: 10; height: 0; }
   .barra {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    background: color-mix(in srgb, var(--tinta) 82%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid rgb(255 255 255 / 0.07);
+    width: min(100% - 1.8rem, var(--ancho)); margin-inline: auto; height: 64px; padding: 0 0.6rem 0 0.7rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.8rem;
+    background: var(--crema); border: var(--trazo) solid var(--ink); border-radius: 22px; box-shadow: 0 5px 0 var(--ink);
   }
-  .fila {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    height: 68px;
+  .marca { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; font-weight: 900; font-size: 1.4rem; letter-spacing: -0.02em; white-space: nowrap; }
+  .marca img { width: 42px; height: 42px; transition: transform 0.45s var(--ease); }
+  ul { display: flex; gap: 0.25rem; }
+  nav a { display: flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.8rem 0.35rem 0.4rem; min-height: 44px; border-radius: 14px; text-decoration: none; font-weight: 700; transition: background 0.15s; }
+  nav a[aria-current="page"] { background: var(--c); }
+  .mini { width: 34px; }
+  @media (hover: hover) {
+    nav a:hover { background: var(--c); }
+    .marca:hover img { transform: rotate(-10deg) scale(1.08); }
   }
-  .marca {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    text-decoration: none;
-    font-weight: 800;
-    font-size: 1.25rem;
-    letter-spacing: -0.02em;
-  }
-  .marca img {
-    width: 36px;
-    height: 36px;
-    transition: transform 0.5s var(--ease);
-  }
-  .marca:hover img {
-    transform: rotate(-24deg);
-  }
-  ul {
-    display: flex;
-    gap: 0.3rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  nav a {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.45rem 0.8rem 0.45rem 0.5rem;
-    border-radius: 12px;
-    text-decoration: none;
-    font-weight: 600;
-    opacity: 0.85;
-    transition: background 0.2s, opacity 0.2s;
-  }
-  nav a:hover,
-  nav a[aria-current="page"] {
-    background: rgb(255 255 255 / 0.08);
-    opacity: 1;
-  }
-  .mini {
-    width: 28px;
-    height: 28px;
-  }
-  @media (max-width: 560px) {
-    .nombre {
-      display: none;
-    }
-    nav a {
-      padding: 0.4rem;
-    }
+  @media (max-width: 680px) {
+    .nombre { display: none; }
+    nav a { padding: 0.35rem; }
   }
 </style>

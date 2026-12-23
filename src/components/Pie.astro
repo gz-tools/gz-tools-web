@@ -3,85 +3,33 @@ import { APPS } from "../data/apps";
 const anio = new Date().getFullYear();
 ---
 
-<footer class="pie">
+<footer class="tinta">
   <div class="envoltura rejilla">
     <div class="firma">
-      <img src="/favicon.svg" width="512" height="512" alt="" />
-      <p><strong>gz-tools</strong><br />Programas pequeños y gratis.<br />Pronto llegarán más pájaros al nido.</p>
+      <img src="/favicon.svg" width="512" height="512" alt="" loading="lazy" />
+      <p><strong>Menudos pájaros.</strong><br />Programas pequeños, gratis y con mucha pluma.</p>
     </div>
-    <div>
-      <h2>Apps</h2>
-      <ul>{APPS.map((a) => <li><a href={`/${a.slug}/`}>{a.nombre}</a></li>)}</ul>
-    </div>
-    <div>
-      <h2>En GitHub</h2>
+    <nav aria-label="Pie">
       <ul>
-        <li><a href="https://github.com/gz-tools">La organización</a></li>
-        {APPS.map((a) => <li><a href={`https://github.com/${a.repo}/issues`}>Avisar de un fallo en {a.nombre}</a></li>)}
+        {APPS.map((a) => <li><a href={`/${a.slug}/`}>{a.nombre}</a></li>)}
       </ul>
-    </div>
+      <ul>
+        {APPS.map((a) => <li><a href={`https://github.com/${a.repo}/issues`}>Algo falla en {a.nombre}</a></li>)}
+        <li><a href="https://github.com/gz-tools">GZ Tools en GitHub</a></li>
+      </ul>
+    </nav>
   </div>
-  <p class="envoltura legal">© {anio} gz-tools · Sin cookies, sin seguimiento.</p>
+  <p class="envoltura legal">© {anio} GZ Tools. Aquí no hay cookies. Ni de las que se comen, que las acabó el alimoche.</p>
 </footer>
 
 <style>
-  .pie {
-    background: #0b1512;
-    color: #cfd9d5;
-    padding: 3.5rem 0 2rem;
-    font-size: 0.97rem;
-  }
-  .rejilla {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr 1.4fr;
-    gap: 2rem;
-  }
-  .firma {
-    display: flex;
-    gap: 1rem;
-    align-items: flex-start;
-  }
-  .firma img {
-    width: 56px;
-    height: 56px;
-    flex: none;
-  }
-  .firma strong {
-    color: #fff;
-    font-size: 1.1rem;
-  }
-  h2 {
-    font-size: 0.8rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--pico);
-    margin-bottom: 0.8rem;
-  }
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 0.4rem;
-  }
-  a {
-    text-decoration: none;
-    opacity: 0.85;
-  }
-  a:hover {
-    opacity: 1;
-    text-decoration: underline;
-  }
-  .legal {
-    margin-top: 2.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid rgb(255 255 255 / 0.08);
-    opacity: 0.6;
-    font-size: 0.88rem;
-  }
-  @media (max-width: 760px) {
-    .rejilla {
-      grid-template-columns: 1fr;
-    }
-  }
+  footer { background: var(--ink); color: var(--crema); padding: 4rem 0 2.2rem; }
+  .rejilla { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2.5rem 4rem; }
+  .firma { display: flex; gap: 1.1rem; align-items: center; }
+  .firma img { width: 84px; }
+  .firma strong { color: var(--pico); font-weight: 900; font-size: 1.7rem; letter-spacing: -0.02em; line-height: 1.2; }
+  nav { display: flex; flex-wrap: wrap; gap: 2rem 4rem; }
+  nav a { display: inline-block; padding: 0.3rem 0; text-decoration: none; font-weight: 600; }
+  nav a:hover { color: var(--pico); text-decoration: underline; text-underline-offset: 0.2em; }
+  .legal { margin-top: 3rem; color: #a9bab3; font-size: 1rem; }
 </style>

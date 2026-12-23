@@ -14,10 +14,12 @@ export interface Version {
 }
 
 const TIPOS: [RegExp, Omit<Descarga, "url" | "mb">][] = [
-  [/x64-setup\.exe$/i, { sistema: "windows", etiqueta: "Windows 10 y 11", detalle: "Instalador .exe" }],
-  [/\.deb$/i, { sistema: "debian", etiqueta: "Ubuntu, Debian, Mint…", detalle: "Paquete .deb" }],
-  [/\.rpm$/i, { sistema: "fedora", etiqueta: "Fedora, openSUSE…", detalle: "Paquete .rpm" }],
-  [/\.AppImage$/i, { sistema: "linux", etiqueta: "Cualquier Linux", detalle: "AppImage" }],
+  [/x64-setup\.exe$/i, { sistema: "windows", etiqueta: "Windows 10 y 11", detalle: "Instalador, lo habitual" }],
+  [/x64\.msi$/i, { sistema: "windows", etiqueta: "Windows 10 y 11", detalle: "Instalador, lo habitual" }],
+  [/portable\.exe$/i, { sistema: "windows", etiqueta: "Windows, sin instalar", detalle: "Portable: se abre y ya" }],
+  [/\.deb$/i, { sistema: "debian", etiqueta: "Ubuntu, Debian o Mint", detalle: "Paquete .deb" }],
+  [/\.rpm$/i, { sistema: "fedora", etiqueta: "Fedora u openSUSE", detalle: "Paquete .rpm" }],
+  [/\.AppImage$/i, { sistema: "linux", etiqueta: "Otro Linux", detalle: "AppImage, vale para todos" }],
   [/\.apk$/i, { sistema: "android", etiqueta: "Android", detalle: "Archivo .apk" }],
 ];
 

@@ -1,299 +1,154 @@
 ---
 import Base from "../layouts/Base.astro";
+import Pajaro from "../components/Pajaro.astro";
 import Preguntas from "../components/Preguntas.astro";
 import { APPS } from "../data/apps";
-import { ave } from "../lib/aves";
-import { NIDO } from "../lib/nido";
-import { ultimaVersion } from "../lib/versiones";
+import { gzTools, huevoSolo, LILA } from "../lib/bandada";
 
-const versiones = Object.fromEntries(await Promise.all(APPS.map(async (a) => [a.slug, await ultimaVersion(a.repo)])));
-const rama = [
-  { p: "golondrina", x: 6, w: 31, flip: true, retraso: "0s" },
-  { p: "urraca", x: 33, w: 34, flip: false, retraso: "1.7s" },
-  { p: "alimoche", x: 64, w: 33, flip: false, retraso: "3.1s" },
-] as const;
-const valores = [
-  { t: "Gratis de verdad", d: "Sin anuncios, sin versión «premium» y sin pruebas de 30 días." },
-  { t: "Sin cuentas", d: "Las instalas y ya está. Nadie te pide el correo." },
-  { t: "Ligeras", d: "Pocos megas, arrancan al momento y no se comen tu ordenador." },
-  { t: "Tus cosas son tuyas", d: "No hay servidores de gz-tools ni se recoge información de uso." },
-];
+const frasesHuevo = ["¡Eh! Que estoy durmiendo.", "Todavía no.", "¿Has probado a esperar?", "Vale, una pista: tengo pico.", "Hasta aquí puedo leer."];
 ---
 
 <Base
-  titulo="gz-tools · Programas pequeños, rápidos y bonitos"
-  descripcion="GZ Downloader, GZ Drop y GZ Clean: programas gratis para descargar vídeos, pasar archivos entre el móvil y el PC y limpiar el disco. Sin cuentas ni anuncios."
+  titulo="GZ Tools · Menudos pájaros"
+  descripcion="Programas pequeños, gratis y con mucha pluma: GZ Downloader se lleva vídeos y música, GZ Drop pasa cosas del móvil al PC y GZ Clean se zampa lo que le sobra a tu disco."
 >
-  <section class="heroe">
-    <div class="envoltura heroe-rejilla">
-      <div class="heroe-texto">
-        <span class="antetitulo">La bandada gz-tools</span>
-        <h1>Programas pequeños, rápidos y bonitos.</h1>
-        <p class="entradilla">Cada uno hace una cosa y la hace bien. Gratis, sin cuentas y sin anuncios. Y cada uno con su pájaro.</p>
-        <div class="acciones">
-          <a class="boton claro" href="#bandada">Ver las apps</a>
-          <a class="boton fantasma" href="https://github.com/gz-tools">En GitHub</a>
-        </div>
+  <section class="cielo tres portada vivo">
+    <div class="rayos"></div>
+    <div class="aire">
+      <Pajaro p="urraca" vuela flip class="v1" />
+      <Pajaro p="golondrina" vuela class="v2" />
+      <Pajaro p="alimoche" vuela class="v3" />
+    </div>
+    <div class="rotulo">
+      <div class="ancho" set:html={gzTools()} />
+      <div class="alto" set:html={gzTools(true)} />
+    </div>
+    <div class="suelo tinta">
+      <div class="envoltura">
+        <h1><span class="solo-voz">GZ Tools. </span>Menudos pájaros.</h1>
+        <p>Programas pequeños, gratis y con mucha pluma.</p>
+        <a class="boton" href="#bandada">Conócelos</a>
       </div>
-      <div class="escena" aria-hidden="true">
-        <svg class="nido" viewBox="0 0 512 512"><g set:html={NIDO} /></svg>
-        <div class="rama">
-          {
-            rama.map((r) => (
-              <div class="posado salta" style={`left:${r.x}%;width:${r.w}%;--retraso:${r.retraso}`}>
-                <div class:list={["giro", { flip: r.flip }]} set:html={ave(r.p).replace('class="ave"', 'class="ave respira"')} />
+    </div>
+  </section>
+
+  <section class="seccion hola">
+    <div class="envoltura">
+      <h2>Hola, pasa, que hay sitio en el nido</h2>
+      <div>
+        <p class="grande">
+          Aquí hacemos programas para esas tareas tontas que siempre acaban en «¿y esto cómo se hacía?». Cada uno hace{" "}
+          <b>una sola cosa</b>, la hace bien y tiene un pájaro que se lo toma muy en serio.
+        </p>
+        <p class="grande">
+          No cuestan nada, no llevan anuncios y no te piden que te registres. El pájaro tampoco quiere tu correo. No sabría qué
+          hacer con él.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div id="bandada">
+    {
+      APPS.map((a, i) => (
+        <section class:list={["franja", { reves: i % 2 }]} style={`--fondo:${a.colores.acento}`}>
+          <div class="envoltura">
+            <div class="texto">
+              <h2>{a.nombre}</h2>
+              <p class="lema">{a.pajaroNombre}. {a.lema}</p>
+              <p class="grande">{a.intro}</p>
+              <div class="botones">
+                <a class="boton" href={`/${a.slug}/#descargas`}>Descargar gratis</a>
+                <a class="boton claro" href={`/${a.slug}/`}>Ver qué hace</a>
               </div>
-            ))
-          }
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="bandada" class="seccion">
-    <div class="envoltura">
-      <span class="antetitulo">Las apps</span>
-      <h2>Elige tu pájaro.</h2>
-      <p class="entradilla">Cada app tiene su color, su carácter y su mascota. Todas viven en el mismo nido.</p>
-      <ul class="tarjetas">
-        {
-          APPS.map((a) => {
-            const v = versiones[a.slug];
-            return (
-              <li>
-                <a class="tarjeta salta" href={`/${a.slug}/`} style={`--fondo:${a.colores.acento}`}>
-                  <div class="tarjeta-ave" set:html={ave(a.pajaro)} />
-                  <div class="tarjeta-texto">
-                    <span class="pajaro">{a.pajaroNombre}</span>
-                    <h3>{a.nombre}</h3>
-                    <p>{a.resumen}</p>
-                    <div class="pie-tarjeta">
-                      <span class="chip">{a.pronto ? "Muy pronto" : v ? `Versión ${v.tag.replace(/^v/, "")}` : "Disponible"}</span>
-                      <span class="sistemas">{a.sistemas.join(" · ")}</span>
-                    </div>
-                  </div>
-                  <span class="flecha" aria-hidden="true">→</span>
-                </a>
-              </li>
-            );
-          })
-        }
-      </ul>
-    </div>
-  </section>
-
-  <section class="seccion valores-seccion">
-    <div class="envoltura">
-      <span class="antetitulo">Lo que tienen en común</span>
-      <h2>Hechas como nos gustaría que se hicieran las cosas.</h2>
-      <ul class="valores">
-        {valores.map((v, i) => <li><span class="num">0{i + 1}</span><h3>{v.t}</h3><p>{v.d}</p></li>)}
-      </ul>
-    </div>
-  </section>
+              <p class="para">Para {a.sistemas.join(", ").replace(/, ([^,]+)$/, " y $1")}</p>
+            </div>
+            <div class="escena">
+              <Pajaro p={a.pajaro} flip={i % 2 === 1} class="percha" />
+              <figure class="ventana">
+                <img src={a.accion.src} alt={a.accion.alt} width={a.accion.ancho} height={a.accion.alto} loading="lazy" decoding="async" />
+              </figure>
+            </div>
+          </div>
+        </section>
+      ))
+    }
+  </div>
 
   <Preguntas />
+
+  <section class="cielo final vivo" style="--fondo:var(--pico)">
+    <div class="rayos"></div>
+    <div class="envoltura">
+      <button type="button" class="pajaro huevazo" aria-label="Tocar el huevo" data-frases={JSON.stringify(frasesHuevo)}>
+        <span class="dice" aria-hidden="true"></span>
+        <span class="salto"><span class="lado" set:html={huevoSolo(LILA)} /></span>
+      </button>
+      <div>
+        <h2>Quedan huevos por abrir</h2>
+        <p class="grande">Algo se mueve ahí dentro. Pásate de vez en cuando. O dale un toquecito, a ver qué dice.</p>
+      </div>
+    </div>
+  </section>
 </Base>
 
 <style>
-  .heroe {
-    padding-block: clamp(3rem, 8vw, 6rem) clamp(2rem, 6vw, 4rem);
-    overflow: hidden;
-  }
-  .heroe-rejilla {
-    display: grid;
-    grid-template-columns: 1.05fr 1fr;
-    align-items: center;
-    gap: 2rem;
-  }
-  h1 {
-    font-size: clamp(2.8rem, 7vw, 5.4rem);
-    color: var(--crema);
-    margin-bottom: 1.4rem;
-  }
-  .acciones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.8rem;
-    margin-top: 2rem;
-  }
-  .boton.fantasma {
-    background: transparent;
-    color: var(--crema);
-    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.2);
-  }
-  .escena {
-    position: relative;
-    aspect-ratio: 1 / 0.95;
-  }
-  .nido {
-    position: absolute;
-    width: 78%;
-    left: 11%;
-    top: 0;
-    animation: flota 9s ease-in-out infinite;
-  }
-  @keyframes flota {
-    0%, 100% { transform: rotate(-3deg); }
-    50% { transform: rotate(3deg); }
-  }
-  .rama {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 4%;
-    height: 34%;
-  }
-  .rama::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 16px;
-    border-radius: 99px;
-    background: #c48a4a;
-    box-shadow: 0 0 0 5px var(--ink), 0 10px 0 5px rgb(0 0 0 / 0.25);
-    transform: rotate(-2deg);
-  }
-  .posado {
-    position: absolute;
-    bottom: 6px;
-    filter: drop-shadow(0 0 0 #2f5a4c) drop-shadow(3px 0 0 #2f5a4c) drop-shadow(-3px 0 0 #2f5a4c) drop-shadow(0 -3px 0 #2f5a4c);
-  }
-  .posado :global(.parpado) {
-    animation-delay: var(--retraso);
-  }
-  .posado :global(.cuerpo) {
-    animation-delay: var(--retraso);
-  }
-  .flip {
-    transform: scaleX(-1);
-  }
+  .portada { --cx: 57%; --cy: 62%; min-height: min(100svh, 1000px); display: flex; flex-direction: column; }
+  .aire { position: relative; flex: 1 1 auto; min-height: clamp(270px, 40svh, 420px); width: min(100%, 1400px); margin-inline: auto; }
+  .aire > :global(.pajaro) { position: absolute; }
+  .aire > :global(.v1) { width: clamp(180px, 23vw, 320px); left: 7%; bottom: -6%; rotate: 6deg; }
+  .aire > :global(.v2) { width: clamp(160px, 20vw, 280px); left: 45%; bottom: 8%; rotate: -20deg; }
+  .aire > :global(.v3) { width: clamp(170px, 21vw, 300px); right: 7%; bottom: -8%; rotate: -8deg; }
+  .aire > :global(.v2) :global(.dice) { rotate: 20deg; }
+  .rotulo { position: relative; z-index: 1; width: min(94vw, 1240px, 150svh); margin: 0 auto clamp(-3.4rem, -4vw, -1.4rem); pointer-events: none; }
+  .rotulo :global(svg) { width: 100%; }
+  .alto { display: none; }
+  .suelo { background: var(--ink); color: var(--crema); padding: clamp(3.4rem, 5.5vw, 5rem) 0 2rem; }
+  .suelo .envoltura { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.8rem; }
+  h1 { color: var(--pico); font-size: clamp(2.3rem, 4.4vw, 3.6rem); }
+  .suelo p { font-size: clamp(1.15rem, 1.8vw, 1.45rem); font-weight: 600; margin-right: auto; }
+  .suelo .boton { border-color: var(--crema); box-shadow: 0 6px 0 var(--crema); }
+  .suelo .boton:active { box-shadow: 0 1px 0 var(--crema); }
 
-  .tarjetas {
-    list-style: none;
-    padding: 0;
-    margin: 3rem 0 0;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.4rem;
-  }
-  .tarjeta {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    border-radius: 28px;
-    background: var(--fondo);
-    color: var(--ink);
-    text-decoration: none;
-    overflow: hidden;
-    transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
-    box-shadow: 0 1px 0 rgb(255 255 255 / 0.3) inset;
-  }
-  .tarjeta:hover {
-    transform: translateY(-6px) rotate(-0.6deg);
-    box-shadow: 0 24px 48px -18px rgb(0 0 0 / 0.6);
-  }
-  .tarjeta-ave {
-    padding: 2rem 2rem 0;
-  }
-  .tarjeta-texto {
-    padding: 1rem 1.6rem 1.6rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    flex: 1;
-  }
-  .pajaro {
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    opacity: 0.65;
-  }
-  .tarjeta h3 {
-    font-size: 1.9rem;
-  }
-  .tarjeta p {
-    font-size: 1.05rem;
-    opacity: 0.85;
-    margin-bottom: 0.6rem;
-  }
-  .pie-tarjeta {
-    margin-top: auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem;
-    font-size: 0.88rem;
-  }
-  .chip {
-    background: var(--ink);
-    color: #fff;
-    padding: 0.25rem 0.7rem;
-    border-radius: 99px;
-    font-weight: 700;
-  }
-  .sistemas {
-    opacity: 0.7;
-    font-weight: 600;
-  }
-  .flecha {
-    position: absolute;
-    top: 1.2rem;
-    right: 1.4rem;
-    font-size: 1.6rem;
-    font-weight: 800;
-    transition: transform 0.35s var(--ease);
-  }
-  .tarjeta:hover .flecha {
-    transform: translateX(5px);
-  }
+  .hola .envoltura { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem 4rem; align-items: start; }
+  .hola .grande + .grande { margin-top: 1.2rem; }
 
-  .valores-seccion {
-    background: #0f1a17;
-  }
-  .valores {
-    list-style: none;
-    padding: 0;
-    margin: 3rem 0 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2rem;
-  }
-  .num {
-    font-weight: 800;
-    color: var(--pico);
-    font-size: 0.95rem;
-  }
-  .valores h3 {
-    font-size: 1.35rem;
-    margin: 0.5rem 0;
-    color: var(--crema);
-  }
-  .valores p {
-    opacity: 0.75;
-  }
+  .franja { background: var(--fondo); border-top: var(--trazo) solid var(--ink); padding-block: clamp(5rem, 9vw, 8rem); }
+  #bandada { border-bottom: var(--trazo) solid var(--ink); }
+  .franja .envoltura { display: grid; grid-template-columns: 1fr 1.25fr; gap: 3rem 4.5rem; align-items: center; }
+  .reves .envoltura { grid-template-columns: 1.25fr 1fr; }
+  .reves .escena { order: -1; }
+  .franja h2 { font-size: clamp(2.8rem, 5.4vw, 4.4rem); }
+  .lema { font-weight: 800; font-size: clamp(1.4rem, 2.2vw, 1.75rem); line-height: 1.15; margin: 0.9rem 0 1.1rem; text-wrap: balance; }
+  .franja .botones { margin-top: 1.8rem; }
+  .para { margin-top: 1.5rem; font-weight: 700; }
+  .escena > :global(.percha) { width: clamp(130px, 40%, 230px); margin: 0 0 -6px 6%; z-index: 1; }
+  .reves .escena > :global(.percha) { margin-left: auto; margin-right: 6%; }
 
-  @media (max-width: 900px) {
-    .heroe-rejilla,
-    .tarjetas {
-      grid-template-columns: 1fr;
-    }
-    .escena {
-      max-width: 460px;
-      margin-inline: auto;
-      width: 100%;
-    }
-    .valores {
-      grid-template-columns: 1fr 1fr;
-    }
+  .final { --cx: 25%; --cy: 55%; border-top: var(--trazo) solid var(--ink); }
+  .final .envoltura { display: grid; grid-template-columns: 0.9fr 1.1fr; align-items: center; gap: 2rem 4rem; padding-block: clamp(6rem, 10vw, 8rem) clamp(4rem, 8vw, 6rem); }
+  .huevazo { width: min(100%, 300px); justify-self: center; }
+  .final .grande { margin-top: 1.3rem; font-weight: 550; }
+  @media (prefers-reduced-motion: no-preference) {
+    .huevazo .lado { animation: tiembla 4.4s linear infinite; }
+    .huevazo:global(.habla) .lado { animation: brinco 0.6s var(--ease); }
   }
-  @media (max-width: 520px) {
-    .valores {
-      grid-template-columns: 1fr;
-    }
+  @keyframes tiembla { 0%, 84%, 100% { transform: none; } 87%, 93% { transform: rotate(-3deg); } 90%, 96% { transform: rotate(3deg); } }
+
+  @media (max-width: 860px) {
+    .hola .envoltura, .franja .envoltura, .reves .envoltura, .final .envoltura { grid-template-columns: minmax(0, 1fr); }
+    .reves .escena { order: 0; }
+    .huevazo { width: 210px; }
+  }
+  @media (max-width: 620px) {
+    .portada { --cx: 52%; --cy: 58%; }
+    .ancho { display: none; }
+    .alto { display: block; }
+    .rotulo { width: min(94vw, 62svh); margin-bottom: -1.6rem; }
+    .aire { min-height: 285px; }
+    .aire > :global(.v1) { width: 43vw; left: 3%; bottom: -7%; }
+    .aire > :global(.v2) { width: 34vw; left: 35%; bottom: 40%; }
+    .aire > :global(.v3) { width: 40vw; right: 3%; bottom: -5%; }
+    .suelo .boton { width: 100%; margin-top: 0.4rem; }
   }
 </style>

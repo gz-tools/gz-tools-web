@@ -12,7 +12,7 @@ export function ave(p: Pajaro, { patas = true } = {}) {
   const lr = r + 2;
   const ojo =
     `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>` +
-    `<circle class="pupila" cx="${x + 5}" cy="${y}" r="${Math.round(r * 0.52)}" fill="${INK}"/>` +
+    `<g class="pupila" data-x="${x}" data-y="${y}" data-r="${r * 0.4}"><circle cx="${x + 2}" cy="${y}" r="${Math.round(r * 0.52)}" fill="${INK}"/></g>` +
     `<circle class="parpado" style="transform-origin:${x}px ${y - lr}px" cx="${x}" cy="${y}" r="${lr}" fill="${CABEZA[p]}"/>`;
   return (
     `<svg class="ave" viewBox="30 82 462 362" aria-hidden="true" focusable="false">` +
