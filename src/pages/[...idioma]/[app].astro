@@ -21,7 +21,7 @@ const otras = apps(idioma).filter((x) => x.slug !== a.slug);
     <div class="rayos"></div>
     <div class="envoltura">
       <div class="texto">
-        <h1 class="cartel">{a.nombre}</h1>
+        <h1 class="cartel" style={`--letras:${a.nombre.length}`}>{a.nombre}</h1>
         <p class="lema">{a.pajaroNombre}. {a.lema}</p>
         <p class="grande">{a.intro}</p>
         <div class="botones">
@@ -136,7 +136,8 @@ const otras = apps(idioma).filter((x) => x.slug !== a.slug);
 <style>
   .heroe { --cx: 74%; --cy: 45%; padding: clamp(8rem, 13vw, 10rem) 0 clamp(8rem, 20vw, 17rem); }
   .heroe .envoltura { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 2rem 3rem; }
-  h1 { font-size: clamp(3.3rem, 7.4vw, 6.2rem); margin-left: 0.06em; line-height: 1.02; }
+  /* Siempre en una línea: en el móvil, los nombres largos encogen lo justo para caber (cada letra ocupa unos 0,56em) */
+  h1 { font-size: min(clamp(3.3rem, 7.4vw, 6.2rem), (100vw - 3rem) / (var(--letras) * 0.56)); margin-left: 0.06em; line-height: 1.02; white-space: nowrap; }
   .lema { font-weight: 900; font-size: clamp(1.6rem, 2.7vw, 2.2rem); line-height: 1.1; letter-spacing: -0.015em; margin: 1.6rem 0 1rem; text-wrap: balance; }
   .heroe .grande { font-weight: 500; }
   .botones { margin-top: 1.9rem; }
