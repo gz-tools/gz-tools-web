@@ -3,9 +3,9 @@ import Base from "../layouts/Base.astro";
 import Pajaro from "../components/Pajaro.astro";
 import Preguntas from "../components/Preguntas.astro";
 import { APPS } from "../data/apps";
-import { gzTools, huevoSolo, LILA } from "../lib/bandada";
+import { gzTools, huevoQueSeRaja } from "../lib/bandada";
 
-const frasesHuevo = ["¡Eh! Que estoy durmiendo.", "Todavía no.", "¿Has probado a esperar?", "Vale, una pista: tengo pico.", "Hasta aquí puedo leer."];
+const frasesHuevo = ["¡Eh! Que estoy durmiendo.", "Todavía no.", "Todavía no, te lo repito.", "Oye, que se raja.", "¡Que se raja! ¡Que se raja!", "¡Hola! ¡Hola!", "Vale, me has visto.", "¿Te lo repito? Vale, me has visto.", "No, ya no quepo dentro.", "¿Que cuándo salgo? ¿Que cuándo salgo?", "Pronto. Pronto."];
 ---
 
 <Base
@@ -80,13 +80,13 @@ const frasesHuevo = ["¡Eh! Que estoy durmiendo.", "Todavía no.", "¿Has probad
   <section class="cielo final vivo" style="--fondo:var(--pico)">
     <div class="rayos"></div>
     <div class="envoltura">
-      <button type="button" class="pajaro huevazo" aria-label="Tocar el huevo" data-frases={JSON.stringify(frasesHuevo)}>
+      <button type="button" class="pajaro huevazo" aria-label="Tocar el huevo" data-frases={JSON.stringify(frasesHuevo)} data-abre="5" data-plumas="#3fae5a,#ffc83d,#2f74ea">
         <span class="dice" aria-hidden="true"></span>
-        <span class="salto"><span class="lado" set:html={huevoSolo(LILA)} /></span>
+        <span class="salto"><span class="lado" set:html={huevoQueSeRaja()} /></span>
       </button>
       <div>
         <h2>Quedan huevos por abrir</h2>
-        <p class="grande">Algo se mueve ahí dentro. Pásate de vez en cuando. O dale un toquecito, a ver qué dice.</p>
+        <p class="grande">Algo se mueve ahí dentro. Pásate de vez en cuando. O dale unos toquecitos, a ver qué pasa.</p>
       </div>
     </div>
   </section>
@@ -126,13 +126,38 @@ const frasesHuevo = ["¡Eh! Que estoy durmiendo.", "Todavía no.", "¿Has probad
   .reves .escena > :global(.percha) { margin-left: auto; margin-right: 6%; }
 
   .final { --cx: 25%; --cy: 55%; border-top: var(--trazo) solid var(--ink); }
-  .final .envoltura { display: grid; grid-template-columns: 0.9fr 1.1fr; align-items: center; gap: 2rem 4rem; padding-block: clamp(6rem, 10vw, 8rem) clamp(4rem, 8vw, 6rem); }
+  .final .envoltura { display: grid; grid-template-columns: 0.9fr 1.1fr; align-items: center; gap: 2rem 4rem; padding-block: clamp(9.5rem, 14vw, 11rem) clamp(4rem, 8vw, 6rem); }
   .huevazo { width: min(100%, 300px); justify-self: center; }
   .final .grande { margin-top: 1.3rem; font-weight: 550; }
+  /* Toques 1 a 4: se raja. El 5 lo rompe, y ya se queda abierto. */
+  .huevazo { touch-action: manipulation; user-select: none; }
+  .huevazo :global(:is(.raja, .roto, .trozo)) { visibility: hidden; }
+  .huevazo:is([data-toque="1"], [data-toque="2"], [data-toque="3"], [data-toque="4"]) :global(.r1),
+  .huevazo:is([data-toque="2"], [data-toque="3"], [data-toque="4"]) :global(.r2),
+  .huevazo:is([data-toque="3"], [data-toque="4"]) :global(.r3),
+  .huevazo[data-toque="4"] :global(.r4),
+  .huevazo[data-toque="5"] :global(.roto) { visibility: visible; }
+  .huevazo[data-toque="5"] :global(.entero) { display: none; }
+  /* Encogido, el ojo del loro cae justo en el agujero por el que miraba. */
+  .huevazo :global(.loro) { transform: translate(-6.4px, 37px) scale(0.8); }
+  .huevazo :global(.tapa) { transform: scale(1.25) translate(6.4px, -37px); }
+  .huevazo[data-toque="5"] :global(.loro) { transform: none; }
+  .huevazo[data-toque="5"] :global(.tapa) { transform: translate(-18px, -30px) rotate(-13deg) scale(0.94); }
+  .huevazo[data-toque="5"] .dice { bottom: 116%; }
   @media (prefers-reduced-motion: no-preference) {
+    .huevazo[data-toque="5"] :global(.loro) { transition: transform 0.55s cubic-bezier(0.34, 1.7, 0.6, 1); }
+    .huevazo[data-toque="5"] :global(.tapa) { transition: transform 0.7s cubic-bezier(0.34, 1.9, 0.6, 1); }
+    .huevazo[data-toque="5"] :global(.trozo) { visibility: visible; animation: salta 0.8s cubic-bezier(0.2, 0.7, 0.5, 1) forwards; }
     .huevazo .lado { animation: tiembla 4.4s linear infinite; }
+    .huevazo:is([data-toque="3"], [data-toque="4"]) .lado { animation-duration: 1.5s; }
+    .huevazo[data-toque="5"] .lado { animation: none; }
     .huevazo:global(.habla) .lado { animation: brinco 0.6s var(--ease); }
+    .huevazo[data-toque="5"] :global(.cabeza) { transform-origin: 0 60px; animation: cabeceo 3.6s ease-in-out infinite; }
+    .huevazo:global(.habla)[data-toque="5"] :global(.mandibula) { transform-origin: 50px -8px; animation: parlotea 0.22s ease-in-out 6 alternate; }
   }
+  @keyframes salta { 60% { opacity: 1; } to { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 60px)) rotate(var(--giro)); } }
+  @keyframes cabeceo { 0%, 60%, 100% { transform: none; } 68%, 84% { transform: rotate(5deg) translateY(3px); } 76%, 92% { transform: rotate(-2deg) translateY(-2px); } }
+  @keyframes parlotea { to { transform: rotate(20deg); } }
   @keyframes tiembla { 0%, 84%, 100% { transform: none; } 87%, 93% { transform: rotate(-3deg); } 90%, 96% { transform: rotate(3deg); } }
 
   @media (max-width: 860px) {

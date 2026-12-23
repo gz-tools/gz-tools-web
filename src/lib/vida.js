@@ -32,7 +32,7 @@ addEventListener("pointermove", (e) => {
 }, { passive: true });
 
 function plumas(boton, colores) {
-  if (calma.matches) return;
+  if (calma.matches || document.getElementsByClassName("plumita").length > 6) return; // tocando muy rápido no se amontonan
   const c = boton.getBoundingClientRect();
   for (let i = 0; i < 6; i++) {
     const p = document.createElement("i");
@@ -52,15 +52,21 @@ function plumas(boton, colores) {
 }
 
 document.querySelectorAll("[data-frases]").forEach((b) => {
-  const frases = JSON.parse(b.dataset.frases), dice = b.querySelector(".dice");
+  const dice = b.querySelector(".dice");
+  const abre = +(b.dataset.abre ?? 0);
   let n = 0, t = 0;
   b.addEventListener("click", () => {
-    dice.textContent = document.getElementById("voz").textContent = frases[n++ % frases.length];
+    const frases = JSON.parse(b.dataset.frases); // aquí dentro: cambian con el idioma
+    // El huevo: cada toque lo raja un poco más y, desde la frase `abre`, ya está roto y no vuelve atrás.
+    const paso = Math.min(n, abre);
+    dice.textContent = document.getElementById("voz").textContent = frases[paso + (n - paso) % (frases.length - abre)];
+    b.dataset.toque = paso;
+    n++;
     b.classList.remove("habla");
     void b.offsetWidth; // reinicia el salto aunque se toque muy seguido
     b.classList.add("habla");
     clearTimeout(t);
     t = setTimeout(() => b.classList.remove("habla"), 2200);
-    if (b.dataset.plumas) plumas(b, b.dataset.plumas.split(","));
+    if (b.dataset.plumas && paso === abre) plumas(b, b.dataset.plumas.split(","));
   });
 });

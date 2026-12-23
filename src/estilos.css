@@ -88,12 +88,12 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .pajaro .salto, .pajaro .lado { display: block; }
 .pajaro .flip { transform: scaleX(-1); }
 .dice {
-  position: absolute; z-index: 3; left: 50%; bottom: calc(100% + 0.4rem); translate: -50% 0; width: max-content; max-width: 15rem;
+  position: absolute; z-index: 3; left: 50%; bottom: calc(100% + 0.4rem); width: max-content; max-width: 15rem;
   padding: 0.5rem 1rem; background: #fff; border: var(--trazo) solid var(--ink); border-radius: 18px; font-weight: 800; font-size: 1.15rem; line-height: 1.2;
-  opacity: 0; transform: translateY(10px) scale(0.85); transform-origin: 50% 100%; transition: opacity 0.12s, transform 0.25s var(--ease); pointer-events: none;
+  opacity: 0; transform: translate(-50%, 10px) scale(0.85); transform-origin: 50% 100%; transition: opacity 0.12s, transform 0.25s var(--ease); pointer-events: none;
 }
 .volando .dice { bottom: 88%; }
-.habla .dice { opacity: 1; transform: none; }
+.habla .dice { opacity: 1; transform: translateX(-50%); }
 .posado .lado { transform-origin: 50% 100%; }
 .plumita { position: absolute; z-index: 20; width: 30px; height: 13px; border: 2.5px solid var(--ink); border-radius: 100% 0; pointer-events: none; }
 .parpado { transform: scaleY(0); }
