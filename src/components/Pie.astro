@@ -1,13 +1,12 @@
 ---
 import { APPS } from "../data/apps";
-import { NIDO } from "../lib/nido";
 const anio = new Date().getFullYear();
 ---
 
 <footer class="pie">
   <div class="envoltura rejilla">
     <div class="firma">
-      <svg viewBox="40 40 432 432" aria-hidden="true"><g set:html={NIDO} /></svg>
+      <img src="/favicon.svg" width="512" height="512" alt="" />
       <p><strong>gz-tools</strong><br />Programas pequeños y gratis.<br />Pronto llegarán más pájaros al nido.</p>
     </div>
     <div>
@@ -42,8 +41,9 @@ const anio = new Date().getFullYear();
     gap: 1rem;
     align-items: flex-start;
   }
-  .firma svg {
+  .firma img {
     width: 56px;
+    height: 56px;
     flex: none;
   }
   .firma strong {

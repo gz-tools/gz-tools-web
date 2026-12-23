@@ -1,14 +1,13 @@
 ---
 import { APPS } from "../data/apps";
 import { icono } from "../lib/aves";
-import { NIDO } from "../lib/nido";
 const { actual } = Astro.props as { actual?: string };
 ---
 
 <header class="barra">
   <div class="envoltura fila">
     <a class="marca" href="/" aria-label="gz-tools, inicio">
-      <svg viewBox="40 40 432 432" aria-hidden="true"><g set:html={NIDO} /></svg>
+      <img src="/favicon.svg" width="512" height="512" alt="" />
       <span>gz-tools</span>
     </a>
     <nav aria-label="Apps">
@@ -54,12 +53,12 @@ const { actual } = Astro.props as { actual?: string };
     font-size: 1.25rem;
     letter-spacing: -0.02em;
   }
-  .marca svg {
+  .marca img {
     width: 36px;
     height: 36px;
     transition: transform 0.5s var(--ease);
   }
-  .marca:hover svg {
+  .marca:hover img {
     transform: rotate(-24deg);
   }
   ul {
