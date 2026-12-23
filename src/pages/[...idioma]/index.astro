@@ -1,23 +1,26 @@
 ---
-import Base from "../layouts/Base.astro";
-import Pajaro from "../components/Pajaro.astro";
-import Preguntas from "../components/Preguntas.astro";
-import { APPS } from "../data/apps";
-import { gzTools, huevoQueSeRaja } from "../lib/bandada";
+import Base from "../../layouts/Base.astro";
+import Pajaro from "../../components/Pajaro.astro";
+import Preguntas from "../../components/Preguntas.astro";
+import { apps } from "../../data/apps";
+import { ultimaVersion } from "../../lib/versiones";
+import { enlaces } from "../../lib/tipos";
+import { IDIOMAS, ruta, textos, type Idioma } from "../../i18n";
+import { gzTools, huevoQueSeRaja } from "../../lib/bandada";
 
-const frasesHuevo = ["¡Eh! Que estoy durmiendo.", "Todavía no.", "Todavía no, te lo repito.", "Oye, que se raja.", "¡Que se raja! ¡Que se raja!", "¡Hola! ¡Hola!", "Vale, me has visto.", "¿Te lo repito? Vale, me has visto.", "No, ya no quepo dentro.", "¿Que cuándo salgo? ¿Que cuándo salgo?", "Pronto. Pronto."];
+export const getStaticPaths = () => IDIOMAS.map(({ params, idioma }) => ({ params, props: { idioma } }));
+const { idioma } = Astro.props as { idioma: Idioma };
+const t = textos(idioma);
+const instaladores = Object.fromEntries(await Promise.all(apps(idioma).map(async (a) => [a.slug, JSON.stringify(enlaces((await ultimaVersion(a.repo))?.descargas ?? []))])));
 ---
 
-<Base
-  titulo="GZ Tools · Menudos pájaros"
-  descripcion="Programas pequeños, gratis y con mucha pluma: GZ Downloader se lleva vídeos y música, GZ Drop pasa cosas del móvil al PC y GZ Clean se zampa lo que le sobra a tu disco."
->
+<Base idioma={idioma} titulo={t.tituloPortada} descripcion={t.descripcion}>
   <section class="cielo tres portada vivo">
     <div class="rayos"></div>
     <div class="aire">
-      <Pajaro p="urraca" vuela flip class="v1" />
-      <Pajaro p="golondrina" vuela class="v2" />
-      <Pajaro p="alimoche" vuela class="v3" />
+      <Pajaro idioma={idioma} p="urraca" vuela flip class="v1" />
+      <Pajaro idioma={idioma} p="golondrina" vuela class="v2" />
+      <Pajaro idioma={idioma} p="alimoche" vuela class="v3" />
     </div>
     <div class="rotulo">
       <div class="ancho" set:html={gzTools()} />
@@ -25,32 +28,26 @@ const frasesHuevo = ["¡Eh! Que estoy durmiendo.", "Todavía no.", "Todavía no,
     </div>
     <div class="suelo tinta">
       <div class="envoltura">
-        <h1><span class="solo-voz">GZ Tools. </span>Menudos pájaros.</h1>
-        <p>Programas pequeños, gratis y con mucha pluma.</p>
-        <a class="boton" href="#bandada">Conócelos</a>
+        <h1><span class="solo-voz">GZ Tools. </span>{t.menudos}</h1>
+        <p>{t.lema}</p>
+        <a class="boton" href="#bandada">{t.conocelos}</a>
       </div>
     </div>
   </section>
 
   <section class="seccion hola">
     <div class="envoltura">
-      <h2>Hola, pasa, que hay sitio en el nido</h2>
+      <h2>{t.hola}</h2>
       <div>
-        <p class="grande">
-          Aquí hacemos programas para esas tareas tontas que siempre acaban en «¿y esto cómo se hacía?». Cada uno hace{" "}
-          <b>una sola cosa</b>, la hace bien y tiene un pájaro que se lo toma muy en serio.
-        </p>
-        <p class="grande">
-          No cuestan nada, no llevan anuncios y no te piden que te registres. El pájaro tampoco quiere tu correo. No sabría qué
-          hacer con él.
-        </p>
+        <p class="grande" set:html={t.hola1} />
+        <p class="grande">{t.hola2}</p>
       </div>
     </div>
   </section>
 
   <div id="bandada">
     {
-      APPS.map((a, i) => (
+      apps(idioma).map((a, i) => (
         <section class:list={["franja", { reves: i % 2 }]} style={`--fondo:${a.colores.acento}`}>
           <div class="envoltura">
             <div class="texto">
@@ -58,15 +55,15 @@ const frasesHuevo = ["¡Eh! Que estoy durmiendo.", "Todavía no.", "Todavía no,
               <p class="lema">{a.pajaroNombre}. {a.lema}</p>
               <p class="grande">{a.intro}</p>
               <div class="botones">
-                <a class="boton" href={`/${a.slug}/#descargas`}>Descargar gratis</a>
-                <a class="boton claro" href={`/${a.slug}/`}>Ver qué hace</a>
+                <a class="boton" data-repo={a.repo} data-enlaces={instaladores[a.slug]} href={ruta(idioma, `${a.slug}/#descargas`)}>{t.descargarGratis}</a>
+                <a class="boton claro" href={ruta(idioma, `${a.slug}/`)}>{t.verQueHace}</a>
               </div>
-              <p class="para">Para {a.sistemas.join(", ").replace(/, ([^,]+)$/, " y $1")}</p>
+              <p class="para">{t.para(a.sistemas)}</p>
             </div>
             <div class="escena">
-              <Pajaro p={a.pajaro} flip={i % 2 === 1} class="percha" />
+              <Pajaro idioma={idioma} p={a.pajaro} flip={i % 2 === 1} class="percha" />
               <figure class="ventana">
-                <img src={a.accion.src} alt={a.accion.alt} width={a.accion.ancho} height={a.accion.alto} loading="lazy" decoding="async" />
+                <img src={a[a.enPortada].src} alt={a[a.enPortada].alt} width={a[a.enPortada].ancho} height={a[a.enPortada].alto} loading="lazy" decoding="async" />
               </figure>
             </div>
           </div>
@@ -75,18 +72,18 @@ const frasesHuevo = ["¡Eh! Que estoy durmiendo.", "Todavía no.", "Todavía no,
     }
   </div>
 
-  <Preguntas />
+  <Preguntas idioma={idioma} />
 
   <section class="cielo final vivo" style="--fondo:var(--pico)">
     <div class="rayos"></div>
     <div class="envoltura">
-      <button type="button" class="pajaro huevazo" aria-label="Tocar el huevo" data-frases={JSON.stringify(frasesHuevo)} data-abre="5" data-plumas="#3fae5a,#ffc83d,#2f74ea">
+      <button type="button" class="pajaro huevazo" aria-label={t.huevo} data-frases={JSON.stringify(t.frasesHuevo)} data-abre="5" data-plumas="#3fae5a,#ffc83d,#2f74ea">
         <span class="dice" aria-hidden="true"></span>
         <span class="salto"><span class="lado" set:html={huevoQueSeRaja()} /></span>
       </button>
       <div>
-        <h2>Quedan huevos por abrir</h2>
-        <p class="grande">Algo se mueve ahí dentro. Pásate de vez en cuando. O dale unos toquecitos, a ver qué pasa.</p>
+        <h2>{t.quedan}</h2>
+        <p class="grande">{t.quedan1}</p>
       </div>
     </div>
   </section>

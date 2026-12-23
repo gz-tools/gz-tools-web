@@ -1,23 +1,5 @@
 ---
-import Base from "../layouts/Base.astro";
-import Pajaro from "../components/Pajaro.astro";
+import Perdida from "../components/Perdida.astro";
 ---
 
-<Base titulo="Esto no está en el nido · GZ Tools" descripcion="Esta página no existe.">
-  <section class="cielo perdida vivo" style="--fondo:var(--cielo)">
-    <div class="rayos"></div>
-    <div class="envoltura">
-      <Pajaro p="golondrina" vuela class="busca" />
-      <h1 class="cartel">Aquí no hay nada</h1>
-      <p class="grande">La golondrina ha dado tres vueltas y no encuentra esta página. El alimoche jura que él no ha sido.</p>
-      <a class="boton" href="/">Volver al nido</a>
-    </div>
-  </section>
-</Base>
-
-<style>
-  .perdida { --cy: 38%; min-height: 100svh; display: grid; align-items: center; }
-  .envoltura { display: grid; justify-items: center; gap: 1.6rem; text-align: center; padding-block: 8rem 4rem; }
-  .envoltura > :global(.busca) { width: min(60vw, 280px); }
-  h1 { font-size: clamp(3rem, 9vw, 6.5rem); }
-</style>
+<Perdida idioma="es" />

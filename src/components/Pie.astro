@@ -1,5 +1,8 @@
 ---
-import { APPS } from "../data/apps";
+import { apps } from "../data/apps";
+import { ruta, textos, type Idioma } from "../i18n";
+const { idioma } = Astro.props as { idioma: Idioma };
+const t = textos(idioma), APPS = apps(idioma);
 const anio = new Date().getFullYear();
 ---
 
@@ -7,19 +10,19 @@ const anio = new Date().getFullYear();
   <div class="envoltura rejilla">
     <div class="firma">
       <img src="/favicon.svg" width="512" height="512" alt="" loading="lazy" />
-      <p><strong>Menudos pájaros.</strong><br />Programas pequeños, gratis y con mucha pluma.</p>
+      <p><strong>{t.menudos}</strong><br />{t.lema}<br />{t.autor} <a class="autor" href="https://gontzi.dev/" rel="author">Gonzalo Azaldegi</a>.</p>
     </div>
-    <nav aria-label="Pie">
+    <nav aria-label={t.pie}>
       <ul>
-        {APPS.map((a) => <li><a href={`/${a.slug}/`}>{a.nombre}</a></li>)}
+        {APPS.map((a) => <li><a href={ruta(idioma, `${a.slug}/`)}>{a.nombre}</a></li>)}
       </ul>
       <ul>
-        {APPS.map((a) => <li><a href={`https://github.com/${a.repo}/issues`}>Algo falla en {a.nombre}</a></li>)}
-        <li><a href="https://github.com/gz-tools">GZ Tools en GitHub</a></li>
+        {APPS.map((a) => <li><a href={`https://github.com/${a.repo}/issues`}>{t.falla(a.nombre)}</a></li>)}
+        <li><a href="https://github.com/gz-tools">{t.github}</a></li>
       </ul>
     </nav>
   </div>
-  <p class="envoltura legal">© {anio} GZ Tools. Aquí no hay cookies. Ni de las que se comen, que las acabó el alimoche.</p>
+  <p class="envoltura legal">© {anio} GZ Tools. {t.legal}</p>
 </footer>
 
 <style>
@@ -31,5 +34,7 @@ const anio = new Date().getFullYear();
   nav { display: flex; flex-wrap: wrap; gap: 2rem 4rem; }
   nav a { display: inline-block; padding: 0.3rem 0; text-decoration: none; font-weight: 600; }
   nav a:hover { color: var(--pico); text-decoration: underline; text-underline-offset: 0.2em; }
+  .autor { color: var(--pico); font-weight: 700; text-underline-offset: 0.2em; }
+  .autor:hover { color: var(--crema); }
   .legal { margin-top: 3rem; color: #a9bab3; font-size: 1rem; }
 </style>

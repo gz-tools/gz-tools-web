@@ -3,46 +3,106 @@ import "@fontsource-variable/gabarito";
 import "../estilos.css";
 import Cabecera from "../components/Cabecera.astro";
 import Pie from "../components/Pie.astro";
+import { ruta, textos, type Idioma } from "../i18n";
 
 interface Props {
+  idioma: Idioma;
   titulo: string;
   descripcion: string;
   /** Colores de la página: los de la app, o los de la casa en la portada. */
   tema?: { acento: string; tinta: string; claro: string };
   actual?: string;
+  /** Página no encontrada: no tiene dirección propia. */
+  perdida?: boolean;
 }
 const {
+  idioma,
   titulo,
   descripcion,
   tema = { acento: "#ffc83d", tinta: "#13211d", claro: "#fff6e6" },
   actual,
+  perdida = false,
 } = Astro.props;
-const og = new URL("/og.png", Astro.site ?? Astro.url).href;
+const t = textos(idioma);
+const pagina = actual ? `${actual}/` : "";
+const url = (i: Idioma) => new URL(ruta(i, pagina), Astro.site ?? Astro.url).href;
+const og = new URL(`/og/${actual ?? "gz-tools"}-${idioma}.png`, Astro.site ?? Astro.url).href;
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={idioma}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     <meta name="theme-color" content={actual ? tema.acento : "#86c8ff"} />
+    {perdida ? <meta name="robots" content="noindex" /> : (
+      <>
+        <link rel="canonical" href={url(idioma)} />
+        <link rel="alternate" hreflang="es" href={url("es")} />
+        <link rel="alternate" hreflang="en" href={url("en")} />
+        <link rel="alternate" hreflang="x-default" href={url("en")} />
+        <meta property="og:url" content={url(idioma)} />
+      </>
+    )}
+    <meta property="og:locale" content={t.og} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={titulo} />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body style={`--acento:${tema.acento};--tinta:${tema.tinta};--claro:${tema.claro}`}>
-    <a class="saltar" href="#contenido">Saltar al contenido</a>
-    <Cabecera actual={actual} />
+    <a class="saltar" href="#contenido">{t.saltar}</a>
+    <Cabecera idioma={idioma} actual={actual} otra={ruta(idioma === "es" ? "en" : "es", pagina)} />
     <main id="contenido"><slot /></main>
-    <Pie />
+    <Pie idioma={idioma} />
     <span id="voz" class="solo-voz" role="status"></span>
+    <script is:inline>
+      // Los botones de descarga apuntan al instalador de tu sistema, antes de que se vea la página.
+      // Si no lo hay (o no se sabe cuál es), se quedan llevando a la lista de descargas.
+      window.tuDescarga = function () {
+        var ua = navigator.userAgent, s = null;
+        if (/Android/i.test(ua)) s = "android";
+        else if (/Linux|X11|CrOS/i.test(ua)) s = /Ubuntu|Debian|Mint/i.test(ua) ? "debian" : /Fedora|openSUSE/i.test(ua) ? "fedora" : "linux";
+        else if (/Windows/i.test(ua)) s = "windows";
+        else if (/Mac|iPhone|iPad/i.test(ua)) s = "apple";
+        if (!s) return;
+        document.querySelectorAll("[data-enlaces]").forEach(function (b) {
+          var u = JSON.parse(b.dataset.enlaces)[s];
+          if (!u) return;
+          b.href = u;
+          if (b.dataset.para) b.textContent = b.dataset.para + ({ windows: "Windows", android: "Android" }[s] || "Linux");
+        });
+        // La zona de descargas: la tuya en grande y las demás recogidas.
+        var z = document.getElementById("descargas"), e = z && z.querySelector(".elegida");
+        if (!e) return;
+        var c = z.querySelector('.descarga[data-sistema="' + s + '"]'), d = z.querySelector(".demas");
+        if (!z.dataset.estado) {
+          d.open = !c;
+          d.firstElementChild.addEventListener("click", function () { d.classList.add("pulsado"); });
+        }
+        z.dataset.estado = c ? "tuya" : "ninguna";
+        z.dataset.sistema = s;
+        if (!c) return;
+        c.parentNode.classList.add("ya");
+        e.href = c.href;
+        // El número sale del propio enlace: el botón nunca anuncia una versión y baja otra.
+        e.querySelector(".numero").textContent = (/\/download\/(v?\d[^/]*)\//.exec(c.href) || ["", ""])[1];
+        ["strong", ".detalle", ".peso"].forEach(function (n) { e.querySelector(n).textContent = c.querySelector(n).textContent; });
+      };
+      tuDescarga();
+      addEventListener("idioma", tuDescarga);
+    </script>
     <script>
       import "../lib/vida.js";
+      import "../lib/idioma.js";
+      import "../lib/ultima.js";
     </script>
   </body>
 </html>

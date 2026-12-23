@@ -1,0 +1,246 @@
+---
+import Base from "../../layouts/Base.astro";
+import Pajaro from "../../components/Pajaro.astro";
+import { apps, type App } from "../../data/apps";
+import { IDIOMAS, ruta, textos, type Idioma } from "../../i18n";
+import { ave } from "../../lib/aves";
+import { ultimaVersion } from "../../lib/versiones";
+import { enlaces, fechaDe, pesoDe } from "../../lib/tipos";
+
+export function getStaticPaths() {
+  return IDIOMAS.flatMap(({ params, idioma }) => apps(idioma).map((a) => ({ params: { ...params, app: a.slug }, props: { a, idioma } })));
+}
+const { a, idioma } = Astro.props as { a: App; idioma: Idioma };
+const t = textos(idioma);
+const v = await ultimaVersion(a.repo);
+const otras = apps(idioma).filter((x) => x.slug !== a.slug);
+---
+
+<Base idioma={idioma} titulo={`${a.nombre} · ${a.resumen}`} descripcion={a.intro} tema={a.colores} actual={a.slug}>
+  <section class="cielo heroe vivo">
+    <div class="rayos"></div>
+    <div class="envoltura">
+      <div class="texto">
+        <h1 class="cartel">{a.nombre}</h1>
+        <p class="lema">{a.pajaroNombre}. {a.lema}</p>
+        <p class="grande">{a.intro}</p>
+        <div class="botones">
+          <a class="boton" id="principal" data-para={t.descargarPara} data-repo={a.repo} data-enlaces={JSON.stringify(enlaces(v?.descargas ?? []))} href="#descargas">{t.descargarGratis}</a>
+        </div>
+        <p class="datos">{v ? <span class="version" data-repo={a.repo} data-local={t.local} data-plantilla={t.version("{v}", "{f}")}>{t.version(v.tag.replace(/^v/, ""), fechaDe(v.fecha, t.local))}</span> : t.gratis} {t.para(a.sistemas)}.</p>
+      </div>
+      <Pajaro idioma={idioma} p={a.pajaro} vuela class="grandote" />
+    </div>
+  </section>
+
+  <div class="envoltura inicio">
+    <figure class="ventana">
+      <img src={a.inicio.src} alt={a.inicio.alt} width={a.inicio.ancho} height={a.inicio.alto} fetchpriority="high" decoding="async" />
+    </figure>
+  </div>
+
+  <section class="seccion">
+    <div class="envoltura">
+      <h2>{t.asiDeFacil}</h2>
+      <ol class="pasos">
+        {a.pasos.map((p) => <li><h3>{p.titulo}</h3><p>{p.texto}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="seccion hace">
+    <div class="envoltura">
+      <div class="fijo">
+        <h2>{t.sabeHacer}</h2>
+        <figure class="ventana">
+          <img src={a.accion.src} alt={a.accion.alt} width={a.accion.ancho} height={a.accion.alto} loading="lazy" decoding="async" />
+        </figure>
+        {a.aviso && <p class="aviso">{a.aviso}</p>}
+      </div>
+      <ul class="funciones">
+        {
+          a.funciones.map((f) => (
+            <li>
+              <span class="emoji" aria-hidden="true">{f.icono}</span>
+              <div><h3>{f.titulo}</h3><p>{f.texto}</p></div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {/* `data-estado` lo pone tuDescarga() (Base.astro): "tuya" si hay instalador para tu sistema, "ninguna" si no. Sin JavaScript, la lista entera. */}
+  <section class="seccion descargas-seccion tinta vivo" id="descargas">
+    {
+      v && v.descargas.length ? (
+        <div class="envoltura">
+          <div class="cual">
+            <h2>
+              <span class="si-lista">{t.cualBajo}</span>
+              <span class="si-tuya" set:html={t.cualTuya} />
+              <span class="si-ninguna">{t.cualNinguna}</span>
+            </h2>
+            <p class="grande">
+              <span class="si-lista">{t.buscaSistema}</span>
+              <span class="si-tuya">{t.haElegido(a.pajaroNombre)}</span>
+              <span class="si-ninguna">{t.tanLejos}</span>
+            </p>
+          </div>
+          <div class="escena si-tuya">
+            <Pajaro idioma={idioma} p={a.pajaro} class="percha" />
+            <a class="elegida" data-repo={a.repo} href="#descargas">
+              <strong></strong>
+              <span class="detalle"></span>
+              <span class="boton"><span>{t.descargar} <span class="numero"></span></span> <span class="peso"></span></span>
+            </a>
+          </div>
+          <p class="nota si-windows" set:html={t.dramatico} />
+          <details class="demas" open>
+            <summary class="boton">{t.otrasDescargas}</summary>
+            <ul class="descargas">
+              {v.descargas.map((d) => (
+                <li>
+                  <a class="descarga" href={d.url} data-sistema={d.sistema} data-tipo={d.tipo} data-repo={a.repo} data-local={t.local}>
+                    <strong>{t.tipos[d.tipo][0]}</strong>
+                    <span class="detalle">{t.tipos[d.tipo][1]}</span>
+                    <span class="peso">{pesoDe(d.mb, t.local)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p class="nota"><a class="todos" data-repo={a.repo} href={v.pagina}>{t.todosArchivos}</a></p>
+          </details>
+        </div>
+      ) : (
+        <div class="envoltura">
+          <h2>{t.cualBajo}</h2>
+          <a class="boton" href={`https://github.com/${a.repo}/releases/latest`}>{t.irDescargas}</a>
+        </div>
+      )
+    }
+  </section>
+
+  <section class="otras" aria-label={t.otras}>
+    {
+      otras.map((o) => (
+        <a class={`otra vivo es-${o.pajaro}`} href={ruta(idioma, `${o.slug}/`)} style={`--fondo:${o.colores.acento}`}>
+          <span class="otra-ave" set:html={ave(o.pajaro)} />
+          <span class="otra-texto"><strong>{o.nombre}</strong><span>{o.resumen}</span></span>
+        </a>
+      ))
+    }
+  </section>
+</Base>
+
+<style>
+  .heroe { --cx: 74%; --cy: 45%; padding: clamp(8rem, 13vw, 10rem) 0 clamp(8rem, 20vw, 17rem); }
+  .heroe .envoltura { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 2rem 3rem; }
+  h1 { font-size: clamp(3.3rem, 7.4vw, 6.2rem); margin-left: 0.06em; line-height: 1.02; }
+  .lema { font-weight: 900; font-size: clamp(1.6rem, 2.7vw, 2.2rem); line-height: 1.1; letter-spacing: -0.015em; margin: 1.6rem 0 1rem; text-wrap: balance; }
+  .heroe .grande { font-weight: 500; }
+  .botones { margin-top: 1.9rem; }
+  .datos { margin-top: 1.5rem; font-weight: 600; font-size: 1rem; }
+  .heroe :global(.grandote) { width: min(100%, 430px); justify-self: center; rotate: -10deg; }
+  .heroe :global(.grandote .dice) { rotate: 10deg; font-size: 1.5rem; }
+  .inicio { position: relative; z-index: 1; margin-top: clamp(-13rem, -15vw, -5rem); }
+  .inicio .ventana { max-width: 980px; margin-inline: auto; }
+
+  .pasos { counter-reset: paso; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin-top: 3rem; }
+  .pasos li { counter-increment: paso; }
+  .pasos li::before {
+    content: counter(paso); display: grid; place-items: center; width: 74px; height: 94px; margin-bottom: 1.2rem;
+    border: var(--trazo) solid var(--ink); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: var(--acento);
+    font-weight: 900; font-size: 2.5rem; padding-top: 0.5rem; box-shadow: 0 6px 0 var(--ink);
+  }
+  .pasos li:nth-child(1)::before { rotate: -7deg; }
+  .pasos li:nth-child(3)::before { rotate: 8deg; }
+  .pasos h3 { font-size: 1.7rem; margin-bottom: 0.5rem; }
+
+  .hace { background: var(--claro); border-block: var(--trazo) solid var(--ink); }
+  .hace .envoltura { display: grid; grid-template-columns: 1.05fr 1fr; gap: 3rem 4.5rem; align-items: start; }
+  .fijo { position: sticky; top: 7rem; }
+  .fijo .ventana { margin-top: 2.2rem; }
+  .aviso { margin-top: 2.2rem; font-size: 1rem; }
+  .funciones li { display: flex; gap: 1.2rem; padding: 1.3rem 0; border-top: 3px solid var(--ink); }
+  .funciones li:first-child { border-top: 0; padding-top: 0; }
+  .emoji { font-size: 2.1rem; line-height: 1.1; }
+  .funciones h3 { font-size: 1.5rem; line-height: 1.1; margin-bottom: 0.35rem; }
+
+  .descargas-seccion { background: var(--tinta); color: var(--crema); }
+  .descargas-seccion h2 { color: var(--acento); margin-bottom: 1.2rem; }
+  .descargas-seccion h2 :global(b) { color: var(--pico); font-weight: inherit; }
+  .si-tuya, .si-ninguna, [data-estado] .si-lista, [data-estado]:not([data-sistema="windows"]) .si-windows { display: none; }
+  [data-estado="tuya"] .si-tuya, [data-estado="ninguna"] .si-ninguna { display: block; }
+  .descargas-seccion .envoltura { display: grid; grid-template-columns: minmax(0, 1fr); }
+  [data-estado="tuya"] .envoltura { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: 4.5rem; align-items: center; }
+  .nota, .demas { grid-column: 1 / -1; }
+
+  /* La tuya: en grande y con el pájaro posado en el botón, como dentro de las apps */
+  .escena { --hueco: clamp(1.3rem, 3vw, 2.2rem); position: relative; }
+  .escena > :global(.percha) { position: absolute; z-index: 1; width: clamp(128px, 36%, 205px); right: calc(var(--hueco) + 5%); bottom: calc(var(--hueco) + 4.2rem + 4px); }
+  .elegida {
+    display: flex; flex-direction: column; align-items: flex-start; min-height: 19.5rem; padding: var(--hueco); padding-bottom: calc(var(--hueco) + 6px); border-radius: 28px;
+    background: var(--acento); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 1.2rem; line-height: 1.3;
+  }
+  .elegida strong, .elegida .detalle { max-width: 56%; }
+  .elegida strong { font-weight: 900; font-size: clamp(1.9rem, 3.8vw, 2.9rem); line-height: 1; letter-spacing: -0.025em; margin-bottom: 0.6rem; text-wrap: balance; }
+  .elegida .boton { width: 100%; margin-top: auto; padding-inline: 0.6rem; font-size: clamp(1.1rem, 5.6vw, 1.4rem); min-height: 4.2rem; white-space: nowrap; }
+  .elegida .peso { font-weight: 600; font-size: 0.75em; }
+  .elegida:active .boton { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
+  @media (hover: hover) { .elegida:hover:not(:active) .boton { transform: translateY(-2px); box-shadow: 0 8px 0 var(--ink); } }
+
+  /* Las demás, detrás de un botón con un huevito que abre el ojo */
+  .demas { margin-top: 2.4rem; interpolate-size: allow-keywords; }
+  .demas summary { list-style: none; background: none; color: var(--crema); border-color: var(--crema); box-shadow: none; }
+  .demas summary::-webkit-details-marker { display: none; }
+  .demas summary::after { content: ""; width: 21px; height: 27px; border: 3.5px solid currentColor; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; transition: transform 0.3s var(--ease); }
+  .demas[open] summary::after { background: radial-gradient(circle at 50% 55%, currentColor 0 4px, transparent 4.5px); transform: rotate(-12deg) scale(1.12); }
+  .descargas-seccion:not([data-estado="tuya"]) summary { display: none; }
+  @media (hover: hover) { .demas summary:hover:not(:active) { background: var(--crema); color: var(--ink); box-shadow: none; } }
+  .descargas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 215px), 1fr)); gap: 1.1rem; padding-top: 1.6rem; }
+  .descargas .ya { display: none; }
+  .descarga {
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 0.2rem; height: 100%; min-height: 150px; padding: 1.2rem 1.3rem;
+    border: var(--trazo) solid var(--crema); border-radius: 20px; text-decoration: none; transition: transform 0.18s var(--ease), background 0.15s, color 0.15s;
+  }
+  .descarga strong { font-weight: 900; font-size: 1.4rem; line-height: 1.1; }
+  .descarga .peso { font-weight: 700; }
+  @media (hover: hover) { .descarga:hover { background: var(--crema); color: var(--ink); transform: translateY(-4px); } }
+  .descarga:active { transform: scale(0.98); }
+  .nota { margin-top: 2rem; max-width: 65ch; }
+  .nota a { color: var(--acento); font-weight: 700; }
+  @media (prefers-reduced-motion: no-preference) {
+    .demas::details-content { height: 0; overflow-y: clip; transition: height 0.4s var(--ease), content-visibility 0.4s allow-discrete; }
+    .demas[open]::details-content { height: auto; }
+    .demas.pulsado[open] li { animation: aparece 0.45s var(--ease) backwards; animation-delay: calc(var(--n, 0) * 50ms); }
+    .descargas li:nth-child(2) { --n: 1; } .descargas li:nth-child(3) { --n: 2; } .descargas li:nth-child(4) { --n: 3; } .descargas li:nth-child(5) { --n: 4; }
+  }
+  @keyframes aparece { from { opacity: 0; transform: translateY(24px) scale(0.94); } }
+
+  .otras { display: grid; grid-template-columns: 1fr 1fr; }
+  .otra { display: flex; flex-direction: column; justify-content: flex-end; gap: 0; background: var(--fondo); text-decoration: none; padding: 3.5rem 2rem 0; overflow: clip; }
+  .otra + .otra { border-left: var(--trazo) solid var(--ink); }
+  .otra-ave { width: min(62%, 270px); margin: 0 auto -3px; transform-origin: 50% 100%; transition: transform 0.35s var(--ease); }
+  .otra-texto { display: block; text-align: center; margin-inline: -2rem; padding: 1.5rem 1.5rem 2.2rem; border-top: var(--trazo) solid var(--ink); background: var(--crema); font-weight: 600; }
+  .otra strong { display: block; font-weight: 900; font-size: clamp(1.7rem, 3vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.1; }
+  @media (hover: hover) { .otra:hover .otra-ave { transform: translateY(-16px) rotate(-4deg); } }
+
+  @media (max-width: 860px) {
+    .heroe { --cx: 50%; --cy: 28%; padding-top: 6.5rem; }
+    .heroe .envoltura, .hace .envoltura { grid-template-columns: minmax(0, 1fr); }
+    .heroe :global(.grandote) { order: -1; width: 250px; margin-top: 1rem; }
+    .pasos { grid-template-columns: 1fr; gap: 1.8rem; }
+    .pasos li { display: grid; grid-template-columns: 74px 1fr; column-gap: 1.3rem; align-content: center; }
+    .pasos li::before { grid-row: span 2; margin: 0; }
+    .pasos h3 { align-self: end; }
+    .fijo { position: static; }
+    [data-estado="tuya"] .envoltura { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
+  }
+  @media (max-width: 560px) {
+    .otra { padding: 2.5rem 1rem 0; }
+    .otra-ave { width: 88%; }
+    .otra-texto { margin-inline: -1rem; padding: 1.1rem 0.7rem 1.6rem; font-size: 1rem; line-height: 1.3; }
+    .otra strong { font-size: 1.35rem; margin-bottom: 0.2rem; }
+  }
+</style>

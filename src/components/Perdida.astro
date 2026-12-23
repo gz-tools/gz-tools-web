@@ -1,0 +1,26 @@
+---
+import Base from "../layouts/Base.astro";
+import Pajaro from "./Pajaro.astro";
+import { ruta, textos, type Idioma } from "../i18n";
+const { idioma } = Astro.props as { idioma: Idioma };
+const t = textos(idioma);
+---
+
+<Base idioma={idioma} titulo={t.titulo404} descripcion={t.desc404} perdida>
+  <section class="cielo perdida vivo" style="--fondo:var(--cielo)">
+    <div class="rayos"></div>
+    <div class="envoltura">
+      <Pajaro idioma={idioma} p="golondrina" vuela class="busca" />
+      <h1 class="cartel">{t.nada}</h1>
+      <p class="grande">{t.nada1}</p>
+      <a class="boton" href={ruta(idioma)}>{t.volver}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .perdida { --cy: 38%; min-height: 100svh; display: grid; align-items: center; }
+  .envoltura { display: grid; justify-items: center; gap: 1.6rem; text-align: center; padding-block: 8rem 4rem; }
+  .envoltura > :global(.busca) { width: min(60vw, 280px); }
+  h1 { font-size: clamp(3rem, 9vw, 6.5rem); }
+</style>

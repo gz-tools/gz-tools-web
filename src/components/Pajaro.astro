@@ -1,17 +1,18 @@
 ---
 // Un pájaro que se puede tocar: contesta, salta y suelta plumas.
-import { APPS, type Pajaro } from "../data/apps";
+import { apps, type Pajaro } from "../data/apps";
 import { ave } from "../lib/aves";
 import { enVuelo } from "../lib/bandada";
-interface Props { p: Pajaro; vuela?: boolean; flip?: boolean; class?: string }
-const { p, vuela = false, flip = false, class: clase } = Astro.props;
-const a = APPS.find((x) => x.pajaro === p)!;
+import { textos, type Idioma } from "../i18n";
+interface Props { idioma: Idioma; p: Pajaro; vuela?: boolean; flip?: boolean; class?: string }
+const { idioma, p, vuela = false, flip = false, class: clase } = Astro.props;
+const a = apps(idioma).find((x) => x.pajaro === p)!;
 const PLUMAS = { urraca: "#2f74ea,#ffffff,#13211d", golondrina: "#1b3c8f,#e8553e,#ffffff", alimoche: "#f5efe4,#1e1533,#ffc83d" };
 ---
 <button
   type="button"
   class:list={["pajaro vivo", `es-${p}`, vuela ? "volando" : "posado", clase]}
-  aria-label={`Saludar a ${a.pajaroNombre.toLowerCase()} de ${a.nombre}`}
+  aria-label={textos(idioma).saludar(a.pajaroNombre, a.nombre)}
   data-frases={JSON.stringify(a.frases)}
   data-plumas={PLUMAS[p]}
 >

@@ -1,4 +1,7 @@
-// Las apps de GZ Tools. Para añadir una nueva, basta con otra entrada aquí (y su pájaro en plumaje.ts y bandada.js).
+// Las apps de GZ Tools. Para añadir una nueva, basta con otra entrada aquí, sus textos en apps.en.ts y su pájaro en plumaje.ts y bandada.js.
+import { EN } from "./apps.en";
+import type { Idioma } from "../i18n";
+
 export type Pajaro = "urraca" | "golondrina" | "alimoche";
 export interface Captura { src: string; alt: string; ancho: number; alto: number }
 
@@ -20,14 +23,24 @@ export interface App {
   /** Pantalla de inicio de la app, y la app trabajando. */
   inicio: Captura;
   accion: Captura;
+  /** Cuál de las dos sale en la portada de la web. */
+  enPortada: "inicio" | "accion";
   pasos: { titulo: string; texto: string }[];
   funciones: { icono: string; titulo: string; texto: string }[];
   aviso?: string;
 }
 
+/** Lo que cambia de un idioma a otro. */
+export interface Textos extends Pick<App, "pajaroNombre" | "resumen" | "lema" | "intro" | "frases" | "pasos" | "aviso"> {
+  /** Descripción de las capturas: inicio y acción. */
+  alt: [string, string];
+  /** En el mismo orden que en apps.ts, de donde sale el icono. */
+  funciones: { titulo: string; texto: string }[];
+}
+
 const cap = (n: string, alt: string, ancho: number, alto: number): Captura => ({ src: `/capturas/${n}.webp`, alt, ancho, alto });
 
-export const APPS: App[] = [
+const ES: App[] = [
   {
     slug: "gz-downloader",
     nombre: "GZ Downloader",
@@ -42,7 +55,8 @@ export const APPS: App[] = [
     sistemas: ["Windows", "Linux"],
     colores: { acento: "#58cfae", tinta: "#13211d", claro: "#dff5ed" },
     inicio: cap("gz-downloader-inicio", "GZ Downloader recién abierto: la urraca pregunta «¿Qué nos llevamos hoy?»", 1124, 791),
-    accion: cap("gz-downloader-app", "GZ Downloader con un vídeo listo para descargar: eliges formato, calidad y subtítulos", 1000, 760),
+    accion: cap("gz-downloader-app", "La urraca vuelve al nido con algo brillante en el pico. En el nido ya hay vídeos y canciones, en MP4 y en MP3", 1200, 800),
+    enPortada: "inicio",
     pasos: [
       { titulo: "Copia el enlace", texto: "El de un vídeo, una lista o un canal entero." },
       { titulo: "Pégalo", texto: "Con Ctrl+V, en cualquier parte de la ventana. No hace falta apuntar." },
@@ -73,6 +87,7 @@ export const APPS: App[] = [
     colores: { acento: "#86c8ff", tinta: "#0e1631", claro: "#e4f2ff" },
     inicio: cap("gz-drop-inicio", "GZ Drop recién abierto: la golondrina dice «Buscando a los tuyos…»", 1124, 791),
     accion: cap("gz-drop-app", "GZ Drop en el móvil: si un envío se corta, enseña qué falta y sigue donde iba", 1440, 630),
+    enPortada: "accion",
     pasos: [
       { titulo: "Ábrelo en los dos", texto: "En el móvil y en el ordenador, con los dos en el mismo wifi." },
       { titulo: "Elige qué mandar", texto: "Fotos, vídeos, una carpeta o ese texto que ibas a copiar a mano." },
@@ -102,6 +117,7 @@ export const APPS: App[] = [
     colores: { acento: "#c3b3ff", tinta: "#17142b", claro: "#efeaff" },
     inicio: cap("gz-clean-inicio", "GZ Clean recién abierto: el alimoche pregunta «¿Qué disco olfateo?»", 1124, 791),
     accion: cap("gz-clean-app", "GZ Clean enseña en anillos de colores qué ocupa el disco y pregunta «¿Qué me como?»", 1200, 780),
+    enPortada: "accion",
     pasos: [
       { titulo: "Elige un disco", texto: "O una sola carpeta, si ya tienes sospechosa." },
       { titulo: "Mira quién ocupa", texto: "Sale un dónut de colores. El trozo más grande suele ser el culpable." },
@@ -117,3 +133,15 @@ export const APPS: App[] = [
     ],
   },
 ];
+
+const enIngles = ES.map((a): App => {
+  const { alt, funciones, ...t } = EN[a.slug];
+  const cap = (c: Captura, i: 0 | 1) => ({ ...c, alt: alt[i], src: c.src.replace("/capturas/", "/capturas/en/") });
+  return {
+    ...a, ...t,
+    inicio: cap(a.inicio, 0),
+    accion: cap(a.accion, 1),
+    funciones: funciones.map((f, i) => ({ icono: a.funciones[i].icono, ...f })),
+  };
+});
+export const apps = (idioma: Idioma) => (idioma === "en" ? enIngles : ES);

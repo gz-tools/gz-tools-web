@@ -1,36 +1,14 @@
 ---
-const preguntas = [
-  {
-    q: "Windows me ha sacado una pantalla azul que da miedo",
-    a: "Tranquilidad. Es el aviso de «Windows protegió su PC», y sale con los programas que no han pagado una firma digital. Los pájaros no tienen tarjeta. Pulsa <b>Más información</b> y luego <b>Ejecutar de todas formas</b>. Descárgalos siempre desde aquí o desde <a href='https://github.com/gz-tools'>nuestro GitHub</a>, y así sabes que son los de verdad.",
-  },
-  { q: "¿Gratis, gratis? ¿Dónde está el truco?", a: "No hay truco. Ni versión «premium», ni prueba de 7 días, ni anuncios." },
-  {
-    q: "¿Me espiáis?",
-    a: "No. No tenemos servidores ni recogemos nada sobre ti. Los tres miran en GitHub si hay versión nueva, y poco más: GZ Downloader se conecta además a la web del vídeo (y a SponsorBlock, si le pides que quite los patrocinios).",
-  },
-  {
-    q: "¿Y si el alimoche se come algo que quería?",
-    a: "Lo que borras al explorar el disco, los archivos repetidos y los restos de programas van a la <b>Papelera</b>, así que puedes recuperarlos. Las cachés y los temporales sí se borran para siempre, pero nadie los ha echado nunca de menos.",
-  },
-  {
-    q: "GZ Drop no encuentra mi otro aparato",
-    a: "Casi siempre es por una de estas: no están en el mismo wifi, uno de los dos tiene la app cerrada o estáis en una red de invitados, que no deja que los aparatos se vean. Si Windows pregunta por el firewall, permite las redes privadas.",
-  },
-  { q: "¿Y para Mac o iPhone?", a: "De momento no. Ningún pájaro ha llegado volando tan lejos." },
-  {
-    q: "Algo falla, o tengo una idea buenísima",
-    a: "Queremos oír las dos cosas. Tienes los enlaces de cada app al final de la página. No hace falta saber de informática: con «hice esto y pasó esto otro» nos vale.",
-  },
-];
+import { textos, type Idioma } from "../i18n";
+const t = textos((Astro.props as { idioma: Idioma }).idioma);
 ---
 
 <section class="seccion">
   <div class="envoltura rejilla">
-    <h2>Lo que todo el mundo pregunta</h2>
+    <h2>{t.preguntan}</h2>
     <div class="lista">
       {
-        preguntas.map((p) => (
+        t.preguntas.map((p) => (
           <details name="preguntas">
             <summary>{p.q}</summary>
             <p set:html={p.a} />
